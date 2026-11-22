@@ -28,7 +28,12 @@ The [`mockups/`](./mockups) directory contains syntax explorations of increasing
 
 ## Planned Architecture
 
-1. **Core Element Tree & DSL (`Cardigan::HTML`)** — `Element` node model, block capture with reparenting, HTML escaping, and fluent modifiers returning `self`.
+1. **Core Element Tree & DSL (`Cardigan::HTML`)** — `Element` node model, block capture with reparenting, HTML escaping, pretty-printed HTML (`to_pretty_html`), and fluent modifiers returning `self`.
 2. **Tree Diff / Reconciliation Engine** — Comparing old and new `Element` trees into minimal DOM patch operations.
-3. **File-System Router & Layout Composer** — Mapping `app/**/page.rb` and `layout.rb` over Rack / Falcon (with Fiber-based streaming SSR).
-4. **Interactive Island Runtime** — A tiny generic JS client + server transport (WebSocket/SSE or stateless HTTP islands) that forwards events and applies DOM patches.
+3. **File-System Router & Layout Composer** — Mapping `app/**/page.rb` and `layout.rb` over Rails / Rack (with Fiber-based streaming SSR).
+4. **Interactive Island Runtime** — A tiny generic JS client + server transport (ActionCable / WebSocket / SSE or stateless HTTP islands) that forwards events and applies DOM patches.
+
+## Testing & Tooling
+
+* **Static Type Checking:** [Sorbet](https://sorbet.org) with `--enable-experimental-rbs-comments` (`bundle exec srb tc`).
+* **Snapshot Testing:** [insta-ruby](https://github.com/marcoroth/insta-ruby) paired with `Element#to_pretty_html` for reviewable HTML and diff-patch snapshots.
