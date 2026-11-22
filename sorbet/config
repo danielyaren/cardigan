@@ -3,6 +3,8 @@ lib
 --dir
 test
 --dir
+samples
+--dir
 sorbet
 --parser=prism
 --enable-experimental-rbs-comments

@@ -9,6 +9,9 @@ module Minitest
     #: (untyped, untyped, ?String?) -> void
     def assert_equal(exp, act, msg = nil); end
 
+    #: (untyped, untyped, ?String?) -> void
+    def assert_includes(collection, obj, msg = nil); end
+
     #: (untyped, ?name: String?, ?serializer: Symbol?, ?redact: Hash[String, String]?, **untyped) -> void
     def assert_snapshot(value, name: nil, serializer: nil, redact: nil, **metadata); end
 

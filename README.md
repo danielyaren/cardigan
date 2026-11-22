@@ -14,6 +14,14 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
 4. **Server-First with Interactive Islands** — Pages and components render on the server by default with direct database access. Modules opt into reactivity with `include Cardigan::Interactive` (Ruby's equivalent of `"use client"`), unlocking typed `use_state` hooks and server-driven DOM patches.
 5. **Next.js-Style Conventions** — File-based routing (`app/posts/[id]/page.rb`), nested layouts (`layout.rb`), streaming `Suspense` boundaries (powered by Ruby Fibers), and Server Actions.
 
+## Samples
+
+* [`samples/blog/`](./samples/blog) — A complete, styled 6-page static blog website built in `# typed: strict` Cardigan (home, posts index, 3 article pages, about) using functional components, `CardSlots`, and a shared `SiteLayout`. Build and preview it:
+  ```sh
+  bundle exec ruby samples/blog/build.rb
+  open samples/blog/dist/index.html
+  ```
+
 ## Mockups
 
 The [`mockups/`](./mockups) directory contains syntax explorations of increasing complexity to stress-test the DSL before implementation:

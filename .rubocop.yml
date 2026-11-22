@@ -43,12 +43,13 @@ Layout/LineLength:
   AllowedPatterns:
     - '\A\s*#:'
 
-# Enforce `# typed: strict` across lib/ and test/.
+# Enforce `# typed: strict` across lib/, test/, and samples/.
 Sorbet/StrictSigil:
   Enabled: true
   Include:
     - "lib/**/*.rb"
     - "test/**/*.rb"
+    - "samples/**/*.rb"
 
 # Pragmatic relaxations for DSL / component files.
 Style/Documentation:
@@ -63,8 +64,11 @@ Metrics/AbcSize:
 Metrics/CyclomaticComplexity:
   Enabled: false
 
+Metrics/BlockLength:
+  Enabled: false
+
 Metrics/MethodLength:
-  Max: 35
+  Max: 45
   Exclude:
     - "test/**/*"
 
@@ -76,10 +80,15 @@ Metrics/ClassLength:
 Metrics/ModuleLength:
   Exclude:
     - "lib/cardigan/html/dsl.rb"
+    - "samples/blog/ui.rb"
     - "test/**/*"
 
 Metrics/ParameterLists:
   Max: 6
+  CountKeywordArgs: false
+
+Minitest/MultipleAssertions:
+  Max: 10
 
 Metrics/PerceivedComplexity:
   Enabled: false
