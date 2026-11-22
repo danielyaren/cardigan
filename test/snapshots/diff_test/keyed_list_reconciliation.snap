@@ -1,0 +1,39 @@
+---
+source: DiffTest#test_keyed_list_reconciliation
+expression: Array
+---
+[
+  {
+    "op": "remove_child",
+    "path": [],
+    "index": 1
+  },
+  {
+    "op": "move_child",
+    "path": [],
+    "from": 1,
+    "to": 0
+  },
+  {
+    "op": "set_attr",
+    "path": [
+      1
+    ],
+    "name": "class",
+    "value": "featured"
+  },
+  {
+    "op": "set_text",
+    "path": [
+      1,
+      0
+    ],
+    "text": "Apple (organic)"
+  },
+  {
+    "op": "insert_child",
+    "path": [],
+    "index": 2,
+    "html": "<li>Date</li>"
+  }
+]

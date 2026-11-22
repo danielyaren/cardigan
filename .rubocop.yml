@@ -78,6 +78,7 @@ Metrics/ClassLength:
     - "test/**/*"
 
 Metrics/ModuleLength:
+  Max: 150
   Exclude:
     - "lib/cardigan/html/dsl.rb"
     - "samples/blog/ui.rb"

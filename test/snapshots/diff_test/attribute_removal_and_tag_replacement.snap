@@ -1,0 +1,18 @@
+---
+source: DiffTest#test_attribute_removal_and_tag_replacement
+expression: Array
+---
+[
+  {
+    "op": "remove_attr",
+    "path": [],
+    "name": "class"
+  },
+  {
+    "op": "replace",
+    "path": [
+      0
+    ],
+    "html": "<p>Done</p>"
+  }
+]

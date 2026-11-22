@@ -176,6 +176,19 @@ module Cardigan
       self
     end
 
+    # Normalized attributes (including combined class list, omitting false booleans)
+    # used by the virtual DOM differ.
+    #
+    #: () -> Hash[String, (String | bool)]
+    def effective_attrs
+      result = {} #: Hash[String, (String | bool)]
+      result["class"] = @classes.join(" ") unless @classes.empty?
+      @attrs.each do |k, v|
+        result[k] = v unless v == false
+      end
+      result
+    end
+
     # --- Serialization ---
 
     #: () -> String

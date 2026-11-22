@@ -1,0 +1,36 @@
+---
+source: DiffTest#test_text_and_attribute_updates
+expression: Array
+---
+[
+  {
+    "op": "set_attr",
+    "path": [],
+    "name": "class",
+    "value": "card card-highlighted"
+  },
+  {
+    "op": "set_text",
+    "path": [
+      0,
+      0
+    ],
+    "text": "Count: 1"
+  },
+  {
+    "op": "set_attr",
+    "path": [
+      1
+    ],
+    "name": "disabled",
+    "value": true
+  },
+  {
+    "op": "set_text",
+    "path": [
+      1,
+      0
+    ],
+    "text": "Saving..."
+  }
+]
