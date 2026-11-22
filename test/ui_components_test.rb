@@ -137,6 +137,34 @@ module SampleUI
     }
   end
 
+  class ModalSlots
+    include Cardigan::HTML::DSL
+
+    #: (String) -> Cardigan::Element
+    def header(title)
+      div(class: "modal-header") { h2(title) }
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def body(&children)
+      div(class: "modal-body", &children)
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def footer(&children)
+      div(class: "modal-footer", &children)
+    end
+  end
+
+  #: (?open: bool, ?size: Symbol) { (SampleUI::ModalSlots) -> void } -> Cardigan::Element
+  def Modal(open: false, size: :md, &block)
+    slots = ModalSlots.new
+    div(role: "dialog") { block.call(slots) }
+      .cx("modal", "modal-#{size}")
+      .when(open) { |el| el.cx("modal-open") }
+      .aria(modal: true)
+  end
+
   #: (users: Array[SampleUI::UserRow]) -> Cardigan::Element
   def UserTable(users:)
     table(class: "data-table") {
@@ -248,9 +276,9 @@ class UIComponentsTest < Minitest::Test
   #: () -> void
   def test_modal_and_code_snippet
     dismissible = false
-    el = div(role: "dialog") {
-      Card.Header("Install Cardigan")
-      Card.Body {
+    el = Modal(open: true, size: :md) { |modal|
+      modal.header("Install Cardigan")
+      modal.body {
         p {
           text "Add "
           code('gem "cardigan"')
@@ -263,13 +291,12 @@ class UIComponentsTest < Minitest::Test
         }
         blockquote("Cozy, composable Ruby UI.")
       }
-      Card.Footer {
+      modal.footer {
         button("Close").unless(dismissible) { |btn| btn.disabled(true) }
       }
     }
-    .cx("modal")
-    .aria(modal: true, labelledby: "install-title")
-    .data(controller: "modal", open: true)
+    .aria(labelledby: "install-title")
+    .data(controller: "modal")
 
     assert_snapshot(el.to_pretty_html)
   end

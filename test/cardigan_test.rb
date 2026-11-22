@@ -7,6 +7,25 @@ require_relative "../lib/cardigan"
 module TestUI
   include Cardigan::HTML::DSL
 
+  class CardSlots
+    include Cardigan::HTML::DSL
+
+    #: (String) -> Cardigan::Element
+    def header(title)
+      div(class: "card-header") { h2(title) }
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def body(&children)
+      div(class: "card-body", &children)
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def footer(&children)
+      div(class: "card-footer", &children)
+    end
+  end
+
   #: (?title: String?, ?footer: Cardigan::Node?, ?highlighted: bool, ?key: Cardigan::Key) ?{ () -> void } -> Cardigan::Element
   def Card(title: nil, footer: nil, highlighted: false, key: nil, &children)
     div(key: key) {
@@ -18,25 +37,12 @@ module TestUI
     .when(highlighted) { |el| el.cx("card-highlighted") }
   end
 
-  module Card
-    include Cardigan::HTML::DSL
-    extend Cardigan::HTML::DSL
-    extend self
-
-    #: (String) -> Cardigan::Element
-    def Header(title)
-      div(class: "card-header") { h2(title) }
-    end
-
-    #: () { () -> void } -> Cardigan::Element
-    def Body(&children)
-      div(class: "card-body", &children)
-    end
-
-    #: () { () -> void } -> Cardigan::Element
-    def Footer(&children)
-      div(class: "card-footer", &children)
-    end
+  #: (?highlighted: bool, ?key: Cardigan::Key) { (TestUI::CardSlots) -> void } -> Cardigan::Element
+  def SlottedCard(highlighted: false, key: nil, &block)
+    slots = CardSlots.new
+    div(key: key) { block.call(slots) }
+      .cx("card")
+      .when(highlighted) { |el| el.cx("card-highlighted") }
   end
 end
 
@@ -89,19 +95,17 @@ class CardiganTest < Minitest::Test
   end
 
   #: () -> void
-  def test_compound_card_components
-    el = Card(highlighted: false) {
-      Card.Header("Settings")
-      Card.Body { p("Manage account") }
-      Card.Footer { button("Done") }
+  def test_slotted_card_components
+    el = SlottedCard(highlighted: false) { |card|
+      card.header("Settings")
+      card.body { p("Manage account") }
+      card.footer { button("Done") }
     }
 
     expected = '<div class="card">' \
-               '<div class="card-body">' \
                '<div class="card-header"><h2>Settings</h2></div>' \
                '<div class="card-body"><p>Manage account</p></div>' \
                '<div class="card-footer"><button>Done</button></div>' \
-               '</div>' \
                '</div>'
 
     assert_equal expected, el.to_html

@@ -1,58 +1,84 @@
 # typed: strict
-# Mockup 01: Simple Functional Card & Compound Components
+# Mockup 01: Functional Components + Type-Safe Block Slots
 
 module UI
-  include Cardigan::HTML::DSL
+  module Cards
+    include Cardigan::HTML::DSL
 
-  # Simple functional component with optional element props and children block.
-  #
-  #: (?title: String?, ?footer: Cardigan::Node?, ?highlighted: bool, ?key: (String | Integer)?) ?{ () -> void } -> Cardigan::Element
-  def Card(title: nil, footer: nil, highlighted: false, key: nil, &children)
-    div(key: key) {
-      h2(title).cx("card-title") if title
-      div(&children).cx("card-body") if children
-      div(footer).cx("card-footer") if footer
-    }
-    .cx("card")
-    .when(highlighted) { _1.cx("card-highlighted") }
-  end
+    class CardSlots
+      include Cardigan::HTML::DSL
 
-  # Compound subcomponents sharing the `Card` namespace (like <Card.Header> in React).
-  module Card
-    extend Cardigan::HTML::DSL
-    extend self
+      #: (String) -> Cardigan::Element
+      def header(title)
+        div(class: "card-header") { h2(title) }
+      end
 
-    #: (String) -> Cardigan::Element
-    def Header(title)
-      div(class: "card-header") { h2(title) }
+      #: () { () -> void } -> Cardigan::Element
+      def body(&children)
+        div(class: "card-body", &children)
+      end
+
+      #: () { () -> void } -> Cardigan::Element
+      def footer(&children)
+        div(class: "card-footer", &children)
+      end
     end
 
-    #: () { () -> void } -> Cardigan::Element
-    def Body(&children)
-      div(class: "card-body", &children)
-    end
-
-    #: () { () -> void } -> Cardigan::Element
-    def Footer(&children)
-      div(class: "card-footer", &children)
+    #: (?highlighted: bool, ?key: Cardigan::Key) { (CardSlots) -> void } -> Cardigan::Element
+    def Card(highlighted: false, key: nil, &block)
+      slots = CardSlots.new
+      div(key: key) { block.call(slots) }
+        .cx("card")
+        .when(highlighted) { |el| el.cx("card-highlighted") }
     end
   end
+
+  module Overlays
+    include Cardigan::HTML::DSL
+
+    class ModalSlots
+      include Cardigan::HTML::DSL
+
+      #: (String) -> Cardigan::Element
+      def header(title)
+        div(class: "modal-header") { h2(title) }
+      end
+
+      #: () { () -> void } -> Cardigan::Element
+      def body(&children)
+        div(class: "modal-body", &children)
+      end
+
+      #: () { () -> void } -> Cardigan::Element
+      def footer(&children)
+        div(class: "modal-footer", &children)
+      end
+    end
+
+    #: (?open: bool, ?size: Symbol) { (ModalSlots) -> void } -> Cardigan::Element
+    def Modal(open: false, size: :md, &block)
+      slots = ModalSlots.new
+      div(role: "dialog") { block.call(slots) }
+        .cx("modal", "modal-#{size}")
+        .when(open) { |el| el.cx("modal-open") }
+        .aria(modal: true)
+    end
+  end
+
+  include Cards
+  include Overlays
 end
 
 # --- Example Usage ---
 #
-# # 1. Props style:
-# Card(
-#   title: "Profile",
-#   highlighted: true,
-#   footer: button("Save").on_click { save! }
-# ) {
-#   p("Hello, #{user.name}")
+# Card(highlighted: true) { |card|
+#   card.header("Profile")
+#   card.body { p("Hello, #{user.name}") }
+#   card.footer { button("Save").on_click { save! } }
 # }
 #
-# # 2. Compound component style:
-# Card(highlighted: true) {
-#   Card.Header("Profile")
-#   Card.Body { p("Hello, #{user.name}") }
-#   Card.Footer { button("Save").on_click { save! } }
+# Modal(open: confirm_delete, size: :sm) { |modal|
+#   modal.header("Delete project?")
+#   modal.body { p("This action cannot be undone.") }
+#   modal.footer { button("Delete").cx("btn-danger") }
 # }

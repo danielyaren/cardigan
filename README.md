@@ -8,7 +8,7 @@
 
 Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend JavaScript stack, Cardigan explores what happens when you combine:
 
-1. **Pure-Ruby Functional Components** — Stateless components are plain Ruby methods (`def Card(...)`) in nested modules, with keyword arguments as props and blocks as `children`—getting as close to React/TSX ergonomics as pure Ruby allows, with zero build step.
+1. **Pure-Ruby Functional Components + Type-Safe Block Slots** — Components are plain Ruby methods (`def Card(...)`) grouped into clean barrel modules (`include UI`), with keyword arguments as props, blocks as `children`, and typed slot objects (`CardSlots`, `ModalSlots`) so sub-elements like `modal.body` are statically scoped to their parent—zero build step, zero `extend self` magic.
 2. **Element Trees + Fluent Modifiers** — Unlike string-pushing DSLs, tag helpers return first-class `Cardigan::Element` nodes. This enables SwiftUI/Reactor-style fluent modifiers (`.cx(...)`, `.when(...)`, `.on_click { ... }`), JSX-style element props (`footer: button("Save")`), and virtual DOM diffing.
 3. **Sorbet-First Static Typing (`#:`)** — No `instance_eval`, no `method_missing`, and no dynamic constant-to-method magic. Every tag, modifier, prop, and component call is statically type-checked by Sorbet using compact RBS inline comments (`#:`).
 4. **Server-First with Interactive Islands** — Pages and components render on the server by default with direct database access. Modules opt into reactivity with `include Cardigan::Interactive` (Ruby's equivalent of `"use client"`), unlocking typed `use_state` hooks and server-driven DOM patches.
@@ -20,7 +20,7 @@ The [`mockups/`](./mockups) directory contains syntax explorations of increasing
 
 | File | What It Explores |
 | :--- | :--- |
-| [`mockups/01_card.rb`](./mockups/01_card.rb) | Functional `Card` component, element props, fluent modifiers, and React-style compound components (`Card.Header`, `Card.Body`, `Card.Footer`) |
+| [`mockups/01_card.rb`](./mockups/01_card.rb) | Functional `Card` & `Modal` components with type-safe block slots (`CardSlots`, `ModalSlots`) and fluent modifiers |
 | [`mockups/02_post_feed.rb`](./mockups/02_post_feed.rb) | Typed lists (`Array[Post]`), `key:` for diffing, empty states, and composing smaller components (`Card`, `Badge`) |
 | [`mockups/03_searchable_users.rb`](./mockups/03_searchable_users.rb) | `Cardigan::Interactive` islands, typed `State[T]` via `use_state`, controlled inputs, and event handlers |
 | [`mockups/04_new_post_form.rb`](./mockups/04_new_post_form.rb) | Forms, validation errors, pending states, `.when(...)` conditional modifiers, and Server Actions |

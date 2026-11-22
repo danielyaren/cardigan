@@ -2,11 +2,11 @@
 source: UIComponentsTest#test_modal_and_code_snippet
 expression: String
 ---
-<div class="modal" role="dialog" aria-modal aria-labelledby="install-title" data-controller="modal" data-open>
-  <div class="card-header">
+<div class="modal modal-md modal-open" role="dialog" aria-modal aria-labelledby="install-title" data-controller="modal">
+  <div class="modal-header">
     <h2>Install Cardigan</h2>
   </div>
-  <div class="card-body">
+  <div class="modal-body">
     <p>
       Add 
       <code>gem &quot;cardigan&quot;</code>
@@ -19,7 +19,7 @@ expression: String
     </pre>
     <blockquote>Cozy, composable Ruby UI.</blockquote>
   </div>
-  <div class="card-footer">
+  <div class="modal-footer">
     <button disabled>Close</button>
   </div>
 </div>
