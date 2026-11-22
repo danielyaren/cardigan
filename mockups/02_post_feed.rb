@@ -2,15 +2,15 @@
 # Mockup 02: Lists, Keys, Conditionals, & Component Composition
 
 module PostComponents
-  include Parfait::HTML::DSL
+  include Cardigan::HTML::DSL
   include UI
 
-  #: (label: String, ?tone: Symbol) -> Parfait::Element
+  #: (label: String, ?tone: Symbol) -> Cardigan::Element
   def Badge(label:, tone: :neutral)
     span(label).cx("badge", "badge-#{tone}")
   end
 
-  #: (posts: Array[Post]) -> Parfait::Element
+  #: (posts: Array[Post]) -> Cardigan::Element
   def PostFeed(posts:)
     if posts.empty?
       return div(class: "empty-state") {

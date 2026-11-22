@@ -2,15 +2,15 @@
 # Mockup 04: Forms, Validation, Conditional Modifiers, & Server Actions
 
 module PostForms
-  include Parfait::HTML::DSL
-  include Parfait::Interactive
+  include Cardigan::HTML::DSL
+  include Cardigan::Interactive
 
-  #: (on_created: ^(Post) -> void) -> Parfait::Element
+  #: (on_created: ^(Post) -> void) -> Cardigan::Element
   def NewPostForm(on_created:)
-    title   = use_state("")    #: Parfait::State[String]
-    body    = use_state("")    #: Parfait::State[String]
-    errors  = use_state({})    #: Parfait::State[Hash[Symbol, String]]
-    pending = use_state(false) #: Parfait::State[bool]
+    title   = use_state("")    #: Cardigan::State[String]
+    body    = use_state("")    #: Cardigan::State[String]
+    errors  = use_state({})    #: Cardigan::State[Hash[Symbol, String]]
+    pending = use_state(false) #: Cardigan::State[bool]
 
     form(class: "post-form") {
       Field(label: "Title", error: errors.value[:title]) {
@@ -41,7 +41,7 @@ module PostForms
     end
   end
 
-  #: (label: String, ?error: String?) { () -> void } -> Parfait::Element
+  #: (label: String, ?error: String?) { () -> void } -> Cardigan::Element
   def Field(label:, error: nil, &input_block)
     div {
       label(label)

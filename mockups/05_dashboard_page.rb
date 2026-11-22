@@ -2,9 +2,9 @@
 # Mockup 05: Generics (DataTable[T]) + Full Next.js-Style Page with Suspense
 
 module TableComponents
-  include Parfait::HTML::DSL
+  include Cardigan::HTML::DSL
 
-  #: [T] (rows: Array[T], columns: Array[Column[T]], key_by: ^(T) -> (String | Integer)) -> Parfait::Element
+  #: [T] (rows: Array[T], columns: Array[Column[T]], key_by: ^(T) -> (String | Integer)) -> Cardigan::Element
   def DataTable(rows:, columns:, key_by:)
     table(class: "data-table") {
       thead {
@@ -28,11 +28,11 @@ module App
   module Dashboard
     module Page
       extend self
-      include Parfait::HTML::DSL
+      include Cardigan::HTML::DSL
       include PostComponents
       include UserWidgets
 
-      #: (user_id: Integer) -> Parfait::Element
+      #: (user_id: Integer) -> Cardigan::Element
       def render(user_id:)
         current_user = User.find(user_id)
 

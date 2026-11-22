@@ -1,17 +1,17 @@
-# Parfait
+# Cardigan
 
-**Parfait** is an experimental, pure-Ruby web UI & templating framework inspired by **Next.js App Router**, **Phoenix LiveView**, and **Microsoft.UI.Reactor**—designed from day one for **Sorbet (`# typed: strict`)** using RBS inline type comments (`#:`).
+**Cardigan** is an experimental, pure-Ruby web UI & templating framework inspired by **Next.js App Router**, **Phoenix LiveView**, and **Microsoft.UI.Reactor**—designed from day one for **Sorbet (`# typed: strict`)** using RBS inline type comments (`#:`).
 
-> *Like a parfait: layered components, sweet syntax, pairs nicely with Ruby & Sorbet.*
+> *Cozy, composable Ruby UI—layered components, warm syntax, pairs nicely with Ruby & Sorbet.*
 
 ## What We're Exploring
 
-Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend JavaScript stack, Parfait explores what happens when you combine:
+Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend JavaScript stack, Cardigan explores what happens when you combine:
 
 1. **Pure-Ruby Functional Components** — Stateless components are plain Ruby methods (`def Card(...)`) in nested modules, with keyword arguments as props and blocks as `children`—getting as close to React/TSX ergonomics as pure Ruby allows, with zero build step.
-2. **Element Trees + Fluent Modifiers** — Unlike string-pushing DSLs, tag helpers return first-class `Parfait::Element` nodes. This enables SwiftUI/Reactor-style fluent modifiers (`.cx(...)`, `.when(...)`, `.on_click { ... }`), JSX-style element props (`footer: button("Save")`), and virtual DOM diffing.
+2. **Element Trees + Fluent Modifiers** — Unlike string-pushing DSLs, tag helpers return first-class `Cardigan::Element` nodes. This enables SwiftUI/Reactor-style fluent modifiers (`.cx(...)`, `.when(...)`, `.on_click { ... }`), JSX-style element props (`footer: button("Save")`), and virtual DOM diffing.
 3. **Sorbet-First Static Typing (`#:`)** — No `instance_eval`, no `method_missing`, and no dynamic constant-to-method magic. Every tag, modifier, prop, and component call is statically type-checked by Sorbet using compact RBS inline comments (`#:`).
-4. **Server-First with Interactive Islands** — Pages and components render on the server by default with direct database access. Modules opt into reactivity with `include Parfait::Interactive` (Ruby's equivalent of `"use client"`), unlocking typed `use_state` hooks and server-driven DOM patches.
+4. **Server-First with Interactive Islands** — Pages and components render on the server by default with direct database access. Modules opt into reactivity with `include Cardigan::Interactive` (Ruby's equivalent of `"use client"`), unlocking typed `use_state` hooks and server-driven DOM patches.
 5. **Next.js-Style Conventions** — File-based routing (`app/posts/[id]/page.rb`), nested layouts (`layout.rb`), streaming `Suspense` boundaries (powered by Ruby Fibers), and Server Actions.
 
 ## Mockups
@@ -22,13 +22,13 @@ The [`mockups/`](./mockups) directory contains syntax explorations of increasing
 | :--- | :--- |
 | [`mockups/01_card.rb`](./mockups/01_card.rb) | Functional `Card` component, element props, fluent modifiers, and React-style compound components (`Card.Header`, `Card.Body`, `Card.Footer`) |
 | [`mockups/02_post_feed.rb`](./mockups/02_post_feed.rb) | Typed lists (`Array[Post]`), `key:` for diffing, empty states, and composing smaller components (`Card`, `Badge`) |
-| [`mockups/03_searchable_users.rb`](./mockups/03_searchable_users.rb) | `Parfait::Interactive` islands, typed `State[T]` via `use_state`, controlled inputs, and event handlers |
+| [`mockups/03_searchable_users.rb`](./mockups/03_searchable_users.rb) | `Cardigan::Interactive` islands, typed `State[T]` via `use_state`, controlled inputs, and event handlers |
 | [`mockups/04_new_post_form.rb`](./mockups/04_new_post_form.rb) | Forms, validation errors, pending states, `.when(...)` conditional modifiers, and Server Actions |
 | [`mockups/05_dashboard_page.rb`](./mockups/05_dashboard_page.rb) | Sorbet generics (`DataTable[T]`), streaming `Suspense`, and a full App Router page composing server + interactive components |
 
 ## Planned Architecture
 
-1. **Core Element Tree & DSL (`Parfait::HTML`)** — `Element` node model, block capture with reparenting, HTML escaping, and fluent modifiers returning `self`.
+1. **Core Element Tree & DSL (`Cardigan::HTML`)** — `Element` node model, block capture with reparenting, HTML escaping, and fluent modifiers returning `self`.
 2. **Tree Diff / Reconciliation Engine** — Comparing old and new `Element` trees into minimal DOM patch operations.
 3. **File-System Router & Layout Composer** — Mapping `app/**/page.rb` and `layout.rb` over Rack / Falcon (with Fiber-based streaming SSR).
 4. **Interactive Island Runtime** — A tiny generic JS client + server transport (WebSocket/SSE or stateless HTTP islands) that forwards events and applies DOM patches.

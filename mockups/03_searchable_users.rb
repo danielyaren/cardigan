@@ -2,14 +2,14 @@
 # Mockup 03: Stateful Interactive Island ("use client" / LiveView-style)
 
 module UserWidgets
-  include Parfait::HTML::DSL
-  include Parfait::Interactive # Opts this module's components into live reactivity
+  include Cardigan::HTML::DSL
+  include Cardigan::Interactive # Opts this module's components into live reactivity
   include PostComponents
 
-  #: (users: Array[User]) -> Parfait::Element
+  #: (users: Array[User]) -> Cardigan::Element
   def SearchableUsers(users:)
-    query = use_state("")          #: Parfait::State[String]
-    only_admins = use_state(false) #: Parfait::State[bool]
+    query = use_state("")          #: Cardigan::State[String]
+    only_admins = use_state(false) #: Cardigan::State[bool]
 
     filtered = users.select do |user|
       matches_query = user.name.downcase.include?(query.value.downcase)

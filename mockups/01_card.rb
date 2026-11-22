@@ -2,11 +2,11 @@
 # Mockup 01: Simple Functional Card & Compound Components
 
 module UI
-  include Parfait::HTML::DSL
+  include Cardigan::HTML::DSL
 
   # Simple functional component with optional element props and children block.
   #
-  #: (?title: String?, ?footer: Parfait::Node?, ?highlighted: bool, ?key: (String | Integer)?) ?{ () -> void } -> Parfait::Element
+  #: (?title: String?, ?footer: Cardigan::Node?, ?highlighted: bool, ?key: (String | Integer)?) ?{ () -> void } -> Cardigan::Element
   def Card(title: nil, footer: nil, highlighted: false, key: nil, &children)
     div(key: key) {
       h2(title).cx("card-title") if title
@@ -20,19 +20,19 @@ module UI
   # Compound subcomponents sharing the `Card` namespace (like <Card.Header> in React).
   module Card
     extend self
-    include Parfait::HTML::DSL
+    include Cardigan::HTML::DSL
 
-    #: (String) -> Parfait::Element
+    #: (String) -> Cardigan::Element
     def Header(title)
       div(class: "card-header") { h2(title) }
     end
 
-    #: () { () -> void } -> Parfait::Element
+    #: () { () -> void } -> Cardigan::Element
     def Body(&children)
       div(class: "card-body", &children)
     end
 
-    #: () { () -> void } -> Parfait::Element
+    #: () { () -> void } -> Cardigan::Element
     def Footer(&children)
       div(class: "card-footer", &children)
     end
