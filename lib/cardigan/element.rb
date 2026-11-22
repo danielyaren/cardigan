@@ -84,12 +84,32 @@ module Cardigan
     def cx(*names)
       names.each do |item|
         case item
+        when Cardigan::StyleRule
+          @classes << item.class_name unless item.class_name.empty?
+          Cardigan::RenderContext.record_style(item)
         when String
           item.split.each { |cls| @classes << cls unless cls.empty? }
         when Array
           item.each { |sub| cx(sub) }
         end
       end
+      self
+    end
+
+    #: (Hash[(Symbol | String), Cardigan::StyleValue]) -> self
+    def style(declarations)
+      parts = [] #: Array[String]
+      existing = @attrs["style"]
+      parts << existing.sub(/;\s*\z/, "") if existing.is_a?(String) && !existing.empty?
+
+      declarations.each do |prop, val|
+        next if val.nil?
+
+        prop_name = Cardigan::StyleSheet.format_property(prop)
+        parts << "#{prop_name}: #{val}"
+      end
+
+      @attrs["style"] = parts.join("; ") unless parts.empty?
       self
     end
 

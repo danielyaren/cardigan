@@ -41,6 +41,11 @@ module Cardigan
         node
       end
 
+      #: (?String?) -> bot
+      def not_found!(message = nil)
+        Kernel.raise Cardigan::NotFoundError, message || "Not Found"
+      end
+
       # --- Document & Layout Tags ---
 
       #: (?Cardigan::Node?, ?key: Cardigan::Key, **Cardigan::AttrValue) ?{ () -> untyped } -> Cardigan::Element

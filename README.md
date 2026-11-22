@@ -37,13 +37,6 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   # open http://127.0.0.1:3000
   ```
 
-## Planned Architecture
-
-1. **Core Element Tree & DSL (`Cardigan::HTML`)** — `Element` node model, block capture with reparenting, HTML escaping, pretty-printed HTML (`to_pretty_html`), and fluent modifiers returning `self`.
-2. **Tree Diff / Reconciliation Engine** — Comparing old and new `Element` trees into minimal DOM patch operations.
-3. **File-System Router & Layout Composer** — Mapping `app/**/page.rb` and `layout.rb` over Rails / Rack (with Fiber-based streaming SSR).
-4. **Interactive Island Runtime** — A tiny generic JS client + server transport (ActionCable / WebSocket / SSE or stateless HTTP islands) that forwards events and applies DOM patches.
-
 ## Testing & Tooling
 
 * **Run all guardrails:** `bundle exec rake` (or `bundle exec rake check`) — runs RuboCop, Sorbet, and Minitest + Insta snapshots.

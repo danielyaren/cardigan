@@ -49,8 +49,13 @@ module Cardigan
         handle_event(env)
       elsif method == "GET" && path == "/_cardigan/stream"
         handle_stream(env)
+      elsif method == "GET" && path == "/_cardigan/styles.css"
+        [200, { "content-type" => "text/css; charset=utf-8", "cache-control" => "public, max-age=300" }, [Cardigan::StyleSheet.to_css]]
       else
-        @router.call(env)
+        suspense_mount = lambda do |fallback, loader|
+          mount_suspense(fallback: fallback) { loader.call }
+        end
+        @router.call(env, suspense_mount: suspense_mount)
       end
     end
 

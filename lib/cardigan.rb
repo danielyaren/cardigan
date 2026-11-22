@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require_relative "cardigan/nodes"
+require_relative "cardigan/style_sheet"
 require_relative "cardigan/render_context"
 require_relative "cardigan/element"
 require_relative "cardigan/html/dsl"
@@ -13,6 +14,7 @@ require_relative "cardigan/sse"
 require_relative "cardigan/session"
 require_relative "cardigan/suspense"
 require_relative "cardigan/client_js"
+require_relative "cardigan/route"
 require_relative "cardigan/router"
 require_relative "cardigan/app"
 

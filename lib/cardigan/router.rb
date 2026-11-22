@@ -1,69 +1,10 @@
 # typed: strict
 # frozen_string_literal: true
 
+require "json"
+require "uri"
+
 module Cardigan
-  class Route
-    #: String
-    attr_reader :pattern
-
-    #: Array[String]
-    attr_reader :segments
-
-    #: Cardigan::RouteModule
-    attr_reader :page_module
-
-    #: Array[Cardigan::RouteModule]
-    attr_reader :layouts
-
-    #: Integer
-    attr_reader :dynamic_count
-
-    #: (pattern: String, segments: Array[String], page_module: Cardigan::RouteModule, layouts: Array[Cardigan::RouteModule]) -> void
-    def initialize(pattern:, segments:, page_module:, layouts:)
-      @pattern = pattern #: String
-      @segments = segments #: Array[String]
-      @page_module = page_module #: Cardigan::RouteModule
-      @layouts = layouts #: Array[Cardigan::RouteModule]
-      @dynamic_count = segments.count { |s| s.start_with?("[") && s.end_with?("]") } #: Integer
-    end
-
-    #: (Array[String]) -> Hash[Symbol, String]?
-    def match_segments(request_segments)
-      return nil unless request_segments.length == @segments.length
-
-      params = {} #: Hash[Symbol, String]
-      @segments.each_with_index do |seg, idx|
-        req_seg = request_segments[idx]
-        return nil unless req_seg
-
-        if seg.start_with?("[") && seg.end_with?("]")
-          param_name = seg[1..-2]
-          return nil unless param_name
-
-          params[param_name.to_sym] = req_seg
-        elsif seg != req_seg
-          return nil
-        end
-      end
-
-      params
-    end
-  end
-
-  class RouteMatch
-    #: Cardigan::Route
-    attr_reader :route
-
-    #: Hash[Symbol, String]
-    attr_reader :params
-
-    #: (route: Cardigan::Route, params: Hash[Symbol, String]) -> void
-    def initialize(route:, params:)
-      @route = route #: Cardigan::Route
-      @params = params #: Hash[Symbol, String]
-    end
-  end
-
   class Router
     #: Array[Cardigan::Route]
     attr_reader :routes
@@ -73,86 +14,189 @@ module Cardigan
       @root = File.expand_path(root) #: String
       @namespace = namespace #: Cardigan::RouteModule
       @routes = [] #: Array[Cardigan::Route]
-      @not_found_module = nil #: Cardigan::RouteModule?
+      @root_not_found = nil #: Cardigan::RouteModule?
       load_routes!
     end
 
-    #: (String) -> Cardigan::RouteMatch?
-    def match(path)
-      req_segments = split_path(path)
+    #: (String, ?query_string: String?) -> Cardigan::RouteMatch?
+    def match(path, query_string: nil)
+      clean_path, inline_query = path.split("?", 2)
+      req_segments = clean_path.to_s.split("/").reject(&:empty?)
+      parsed_query = parse_query(query_string || inline_query)
+
       @routes.each do |route|
         params = route.match_segments(req_segments)
-        return Cardigan::RouteMatch.new(route: route, params: params) if params
+        return Cardigan::RouteMatch.new(route: route, params: params, search_params: parsed_query) if params
       end
       nil
     end
 
-    #: (String) -> [Integer, String]
-    def render_path(path)
-      matched = match(path)
-      return [404, render_not_found(path)] unless matched
+    #: (String, ?query_string: String?, ?suspense_mount: (^(Cardigan::Element, ^() -> Cardigan::Element) -> Cardigan::Element)?) -> [Integer, String]
+    def render_path(path, query_string: nil, suspense_mount: nil)
+      matched = match(path, query_string: query_string)
+      return [404, render_not_found(path, @root_not_found)] unless matched
 
-      element = render_with_layouts(matched.route.layouts) do
-        invoke_page(matched.route.page_module, matched.params)
-      end
-
-      [200, "<!DOCTYPE html>#{element.to_html}"]
+      route = matched.route
+      render_page_route(route, matched, path, suspense_mount: suspense_mount)
     end
 
     # Standard Rack interface: mount directly in Rails (`mount router => "/"`) or Rack.
     #
-    #: (Hash[String, untyped]) -> [Integer, Hash[String, String], Array[String]]
-    def call(env)
-      path = env["PATH_INFO"].to_s
-      status, html = render_path(path.empty? ? "/" : path)
-      [status, { "content-type" => "text/html; charset=utf-8" }, [html]]
+    #: (Hash[String, untyped], ?suspense_mount: (^(Cardigan::Element, ^() -> Cardigan::Element) -> Cardigan::Element)?) -> [Integer, Hash[String, String], Array[String]]
+    def call(env, suspense_mount: nil)
+      raw_path = env["PATH_INFO"].to_s
+      path = raw_path.empty? ? "/" : raw_path
+      query = env["QUERY_STRING"].to_s
+      method = (env["REQUEST_METHOD"] || "GET").to_s.upcase
+
+      matched = match(path, query_string: query.empty? ? nil : query)
+      unless matched
+        return [404, { "content-type" => "text/html; charset=utf-8" }, [render_not_found(path, @root_not_found)]]
+      end
+
+      if matched.route.kind == :api
+        handle_api_route(matched, method, env)
+      else
+        status, html = render_page_route(matched.route, matched, path, suspense_mount: suspense_mount)
+        [status, { "content-type" => "text/html; charset=utf-8" }, [html]]
+      end
     end
 
     private
 
     #: () -> void
     def load_routes!
-      Dir.glob(File.join(@root, "**", "*.rb")).each do |file|
-        require file
-      end
+      Dir.glob(File.join(@root, "**", "*.rb")).each { |file| require file }
 
       not_found_file = File.join(@root, "not_found.rb")
-      @not_found_module = resolve_module([], "NotFound") if File.exist?(not_found_file)
+      @root_not_found = resolve_module([], "NotFound") if File.exist?(not_found_file)
 
-      page_files = Dir.glob(File.join(@root, "**", "page.rb"))
-      built = page_files.map { |file| build_route(file) }
+      built = [] #: Array[Cardigan::Route]
 
-      # Static routes take precedence over dynamic `[param]` routes.
-      @routes = built.sort_by { |r| [r.dynamic_count, r.segments.length, r.pattern] }
+      Dir.glob(File.join(@root, "**", "page.rb")).each do |file|
+        route = build_route(file, kind: :page, leaf: "Page")
+        built << route if route
+      end
+
+      Dir.glob(File.join(@root, "**", "route.rb")).each do |file|
+        route = build_route(file, kind: :api, leaf: "Route")
+        built << route if route
+      end
+
+      @routes = built.sort_by { |r| [r.priority_rank, r.segments.length, r.pattern] }
     end
 
-    #: (String) -> Cardigan::Route
-    def build_route(file)
+    #: (String, kind: Symbol, leaf: String) -> Cardigan::Route?
+    def build_route(file, kind:, leaf:)
       rel_dir = File.dirname(file).delete_prefix(@root).sub(%r{\A/}, "")
-      segments = rel_dir.empty? ? [] : rel_dir.split("/")
-      pattern = segments.empty? ? "/" : "/#{segments.join("/")}"
+      fs_segments = rel_dir.empty? ? [] : rel_dir.split("/")
 
-      page_mod = resolve_module(segments, "Page")
-      layouts = collect_layouts(segments)
+      # Private folders (`_components/`, `_helpers/`) are ignored by routing.
+      return nil if fs_segments.any? { |s| s.start_with?("_") }
+
+      # Route groups (`(marketing)/`) organize layouts without appearing in the URL.
+      url_segments = fs_segments.reject { |s| route_group?(s) }
+      pattern = url_segments.empty? ? "/" : "/#{url_segments.join("/")}"
 
       Cardigan::Route.new(
+        kind: kind,
         pattern: pattern,
-        segments: segments,
-        page_module: page_mod,
-        layouts: layouts
+        segments: url_segments,
+        target_module: resolve_module(fs_segments, leaf),
+        layouts: kind == :page ? collect_layouts(fs_segments) : [],
+        loading_module: kind == :page ? find_nearest(fs_segments, "loading.rb", "Loading") : nil,
+        error_module: kind == :page ? find_nearest(fs_segments, "error.rb", "Error") : nil,
+        not_found_module: kind == :page ? find_nearest(fs_segments, "not_found.rb", "NotFound") : nil
       )
     end
 
+    #: (Cardigan::Route, Cardigan::RouteMatch, String, ?suspense_mount: (^(Cardigan::Element, ^() -> Cardigan::Element) -> Cardigan::Element)?) -> [Integer, String]
+    def render_page_route(route, matched, path, suspense_mount: nil)
+      element, collected_css = Cardigan::RenderContext.collect_styles do
+        render_with_layouts(route.layouts) do
+          render_page_with_boundaries(route, matched, suspense_mount: suspense_mount)
+        end
+      end
+      Cardigan::StyleSheet.inject_into_head(element, collected_css)
+      [200, "<!DOCTYPE html>#{element.to_html}"]
+    rescue Cardigan::NotFoundError
+      [404, render_not_found(path, route.not_found_module || @root_not_found)]
+    rescue StandardError => e
+      err_mod = route.error_module
+      raise unless err_mod
+
+      err_el = render_with_layouts(route.layouts) do
+        invoke_smart(err_mod, :Error, { error: e })
+      end
+      [500, "<!DOCTYPE html>#{err_el.to_html}"]
+    end
+
+    #: (Cardigan::Route, Cardigan::RouteMatch, ?suspense_mount: (^(Cardigan::Element, ^() -> Cardigan::Element) -> Cardigan::Element)?) -> Cardigan::Element
+    def render_page_with_boundaries(route, matched, suspense_mount: nil)
+      loader = lambda do
+        kwargs = matched.params.merge(search_params: matched.search_params)
+        invoke_smart(route.target_module, :Page, kwargs)
+      end
+
+      loading_mod = route.loading_module
+      if loading_mod && suspense_mount
+        fallback = invoke_smart(loading_mod, :Loading, {})
+        suspense_mount.call(fallback, loader)
+      else
+        loader.call
+      end
+    end
+
+    #: (Cardigan::RouteMatch, String, Hash[String, untyped]) -> [Integer, Hash[String, String], Array[String]]
+    def handle_api_route(matched, method, env)
+      host = Object.new
+      host.extend(matched.route.target_module)
+      verb_sym = method.to_sym
+
+      return [405, { "content-type" => "text/plain" }, ["Method Not Allowed"]] unless host.respond_to?(verb_sym)
+
+      input = env["rack.input"]
+      body_str = input ? input.read.to_s : ""
+      kwargs = matched.params.merge(search_params: matched.search_params, body: body_str)
+      result = call_with_accepted_kwargs(host, verb_sym, kwargs)
+
+      normalize_api_response(result)
+    end
+
+    #: (untyped) -> [Integer, Hash[String, String], Array[String]]
+    def normalize_api_response(result)
+      if result.is_a?(Array) && result.length == 3 && result[0].is_a?(Integer) && result[1].is_a?(Hash)
+        body_part = result[2]
+        body_arr = body_part.is_a?(Array) ? body_part.map(&:to_s) : [body_part.to_s]
+        return [result[0], result[1], body_arr]
+      end
+
+      if result.is_a?(Hash) || result.is_a?(Array)
+        return [200, { "content-type" => "application/json" }, [JSON.generate(result)]]
+      end
+
+      [200, { "content-type" => "text/plain; charset=utf-8" }, [result.to_s]]
+    end
+
     #: (Array[String]) -> Array[Cardigan::RouteModule]
-    def collect_layouts(segments)
+    def collect_layouts(fs_segments)
       layouts = [] #: Array[Cardigan::RouteModule]
-      (0..segments.length).each do |depth|
-        prefix = segments.first(depth)
-        parts = [@root] + prefix + ["layout.rb"]
-        layout_file = File.join(parts)
+      (0..fs_segments.length).each do |depth|
+        prefix = fs_segments.first(depth)
+        layout_file = File.join([@root] + prefix + ["layout.rb"])
         layouts << resolve_module(prefix, "Layout") if File.exist?(layout_file)
       end
       layouts
+    end
+
+    #: (Array[String], String, String) -> Cardigan::RouteModule?
+    def find_nearest(fs_segments, filename, const_name)
+      fs_segments.length.downto(0) do |depth|
+        prefix = fs_segments.first(depth)
+        candidate = File.join([@root] + prefix + [filename])
+        return resolve_module(prefix, const_name) if File.exist?(candidate)
+      end
+      nil
     end
 
     # rubocop:disable Sorbet/ConstantsFromStrings
@@ -173,16 +217,30 @@ module Cardigan
     end
     # rubocop:enable Sorbet/ConstantsFromStrings
 
+    #: (String) -> bool
+    def route_group?(segment)
+      segment.start_with?("(") && segment.end_with?(")")
+    end
+
     #: (String) -> String
     def segment_to_const(segment)
-      clean = segment.gsub(/\A\[(.+)\]\z/, '\1')
+      clean = segment
+        .gsub(/\A\[\[\.\.\.(.+)\]\]\z/, '\1')
+        .gsub(/\A\[\.\.\.(.+)\]\z/, '\1')
+        .gsub(/\A\[(.+)\]\z/, '\1')
+        .gsub(/\A\((.+)\)\z/, '\1')
       clean.split(/[_-]/).map(&:capitalize).join
     end
 
-    #: (String) -> Array[String]
-    def split_path(path)
-      clean = path.split("?").first.to_s
-      clean.split("/").reject(&:empty?)
+    #: (String?) -> Hash[String, String]
+    def parse_query(query)
+      return {} if query.nil? || query.empty?
+
+      result = {} #: Hash[String, String]
+      URI.decode_www_form(query).each do |k, v|
+        result[k] = v
+      end
+      result
     end
 
     #: (Array[Cardigan::RouteModule]) { () -> Cardigan::Element } -> Cardigan::Element
@@ -193,35 +251,53 @@ module Cardigan
       rest = layouts[1..] || []
       return page_block.call unless current
 
-      invoke(current, :Layout) { render_with_layouts(rest, &page_block) }
+      invoke_with_block(current, :Layout) { render_with_layouts(rest, &page_block) }
     end
 
-    #: (Cardigan::RouteModule, Hash[Symbol, String]) -> Cardigan::Element
-    def invoke_page(page_mod, params)
-      invoke(page_mod, :Page, **params)
+    #: (Cardigan::RouteModule, Symbol) { () -> Cardigan::Element } -> Cardigan::Element
+    def invoke_with_block(mod, method_name, &blk)
+      host = Object.new
+      host.extend(mod)
+      host.public_send(method_name, &blk)
     end
 
-    #: (String) -> String
-    def render_not_found(path)
-      not_found = @not_found_module
-      return "<!DOCTYPE html><h1>404 Not Found</h1>" unless not_found
+    #: (Cardigan::RouteModule, Symbol, Hash[Symbol, untyped]) -> Cardigan::Element
+    def invoke_smart(mod, method_name, available_kwargs)
+      host = Object.new
+      host.extend(mod)
+      call_with_accepted_kwargs(host, method_name, available_kwargs)
+    end
+
+    #: (Object, Symbol, Hash[Symbol, untyped]) -> untyped
+    def call_with_accepted_kwargs(host, method_name, available_kwargs)
+      params_spec = host.method(method_name).parameters
+      accepts_keyrest = params_spec.any? { |type, _| type == :keyrest }
+      accepted_keys = params_spec.filter_map do |type, name|
+        name if %i[key keyreq].include?(type)
+      end
+
+      filtered = if accepts_keyrest
+                   available_kwargs
+                 else
+                   available_kwargs.select { |k, _| accepted_keys.include?(k) } # rubocop:disable Style/HashSlice
+                 end
+
+      if filtered.empty?
+        host.public_send(method_name)
+      else
+        host.public_send(method_name, **filtered)
+      end
+    end
+
+    #: (String, Cardigan::RouteModule?) -> String
+    def render_not_found(path, not_found_mod)
+      return "<!DOCTYPE html><h1>404 Not Found</h1>" unless not_found_mod
 
       root_layouts = collect_layouts([])
       element = render_with_layouts(root_layouts) do
-        invoke(not_found, :NotFound, path: path)
+        invoke_smart(not_found_mod, :NotFound, { path: path })
       end
       "<!DOCTYPE html>#{element.to_html}"
-    end
-
-    #: (Cardigan::RouteModule, Symbol, **untyped) ?{ () -> untyped } -> Cardigan::Element
-    def invoke(mod, method_name, **kwargs, &block)
-      host = Object.new
-      host.extend(mod)
-      if kwargs.empty?
-        host.public_send(method_name, &block)
-      else
-        host.public_send(method_name, **kwargs, &block)
-      end
     end
   end
 end

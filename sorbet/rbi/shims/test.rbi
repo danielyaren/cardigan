@@ -21,8 +21,17 @@ module Minitest
     #: (untyped, untyped, ?String?) -> void
     def assert_includes(collection, obj, msg = nil); end
 
+    #: (untyped, untyped, ?String?) -> void
+    def refute_includes(collection, obj, msg = nil); end
+
+    #: (untyped, ?String?) -> void
+    def assert_nil(obj, msg = nil); end
+
     #: (untyped, ?String?) -> void
     def assert_empty(obj, msg = nil); end
+
+    #: (untyped, untyped, ?String?) -> void
+    def assert_match(matcher, obj, msg = nil); end
 
     #: (untyped, ?name: String?, ?serializer: Symbol?, ?redact: Hash[String, String]?, **untyped) -> void
     def assert_snapshot(value, name: nil, serializer: nil, redact: nil, **metadata); end

@@ -4,6 +4,7 @@
 module Cardigan
   module RenderContext
     STACK_KEY = :cardigan_render_stack
+    STYLES_KEY = :cardigan_collected_styles
 
     #: () -> Array[Cardigan::Element]
     def self.stack
@@ -29,6 +30,28 @@ module Cardigan
         blk.call
       ensure
         s.pop
+      end
+    end
+
+    #: (Cardigan::StyleRule) -> void
+    def self.record_style(rule)
+      collector = Thread.current[STYLES_KEY]
+      return unless collector.is_a?(Hash)
+
+      collector[rule.class_name] = rule
+    end
+
+    #: [T] () { () -> T } -> [T, String]
+    def self.collect_styles(&blk)
+      prev = Thread.current[STYLES_KEY]
+      collector = {} #: Hash[String, Cardigan::StyleRule]
+      Thread.current[STYLES_KEY] = collector
+      begin
+        result = blk.call
+        css = collector.values.map(&:css).reject(&:empty?).join("\n")
+        [result, css]
+      ensure
+        Thread.current[STYLES_KEY] = prev
       end
     end
   end
