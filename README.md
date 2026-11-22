@@ -26,7 +26,11 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   bundle exec ruby samples/live/server.rb
   open http://127.0.0.1:4567
   ```
-* [`samples/app_router/app/`](./samples/app_router/app) — A Next.js-style file-based routing sample (`layout.rb`, `page.rb`, `posts/layout.rb`, `posts/[id]/page.rb`, `not_found.rb`) powered by `Cardigan::Router` (Rack-compatible).
+* [`samples/app_router/`](./samples/app_router) — A Next.js-style file-based routing sample (`layout.rb`, `page.rb`, `posts/layout.rb`, `posts/[id]/page.rb`, `not_found.rb`) powered by `Cardigan::Router` (Rack-compatible):
+  ```sh
+  bundle exec ruby samples/app_router/server.rb
+  open http://127.0.0.1:4568
+  ```
 
 ## Mockups
 
