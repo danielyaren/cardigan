@@ -3,7 +3,11 @@ lib
 --dir
 test
 --dir
-samples
+samples/blog
+--dir
+samples/live
+--dir
+samples/app_router
 --dir
 sorbet
 --parser=prism

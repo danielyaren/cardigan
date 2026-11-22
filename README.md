@@ -31,6 +31,13 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   bundle exec ruby samples/app_router/server.rb
   open http://127.0.0.1:4568
   ```
+* [`samples/rails_app/`](./samples/rails_app) — A real **Rails 8.1 + Puma** app mounting `Cardigan::Router` (with file-based routing + nested layouts), a live **Interactive Island** over `POST /_cardigan/event`, and a standard Rails JSON endpoint (`/api/health`) side-by-side:
+  ```sh
+  cd samples/rails_app
+  bundle install
+  bundle exec puma -p 3000
+  # open http://127.0.0.1:3000
+  ```
 
 ## Mockups
 
