@@ -1,0 +1,27 @@
+---
+source: UIComponentsTest#test_app_shell_full_document
+expression: String
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Posts — Cardigan</title>
+    <link rel="stylesheet" href="/assets/app.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link nav-link-active" href="/posts" aria-current="page">Posts</a>
+        <a class="nav-link" href="/users">Users</a>
+      </nav>
+    </header>
+    <main class="site-main">
+      <h1>Recent Posts</h1>
+      <p>Welcome to the blog.</p>
+    </main>
+    <footer class="site-footer">
+      <small>Built with Cardigan</small>
+    </footer>
+  </body>
+</html>

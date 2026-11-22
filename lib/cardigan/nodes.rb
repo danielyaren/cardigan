@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require "cgi"
+require "cgi/escape"
 
 module Cardigan
   class Text

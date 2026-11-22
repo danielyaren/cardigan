@@ -1,0 +1,8 @@
+---
+source: UIComponentsTest#test_post_feed_empty
+expression: String
+---
+<div class="empty-state">
+  <p>No posts yet.</p>
+  <a class="btn-primary" href="/posts/new">Write the first post</a>
+</div>

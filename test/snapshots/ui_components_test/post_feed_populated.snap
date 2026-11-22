@@ -1,0 +1,31 @@
+---
+source: UIComponentsTest#test_post_feed_populated
+expression: String
+---
+<section class="post-feed">
+  <div class="card card-highlighted">
+    <h2 class="card-title">Introducing Cardigan</h2>
+    <div class="card-body">
+      <p>A cozy, Sorbet-strict pure-Ruby UI DSL.</p>
+      <a class="read-more" href="/posts/1">Read more</a>
+    </div>
+    <div class="card-footer">
+      <div class="post-meta">
+        <span>By Daniel</span>
+        <span class="badge badge-gold">Featured</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="card-title">Snapshot Testing with Insta</h2>
+    <div class="card-body">
+      <p>Reviewable HTML diffs in your terminal.</p>
+      <a class="read-more" href="/posts/2">Read more</a>
+    </div>
+    <div class="card-footer">
+      <div class="post-meta">
+        <span>By Alice</span>
+      </div>
+    </div>
+  </div>
+</section>

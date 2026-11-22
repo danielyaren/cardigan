@@ -1,0 +1,25 @@
+---
+source: UIComponentsTest#test_modal_and_code_snippet
+expression: String
+---
+<div class="modal" role="dialog" aria-modal aria-labelledby="install-title" data-controller="modal" data-open>
+  <div class="card-header">
+    <h2>Install Cardigan</h2>
+  </div>
+  <div class="card-body">
+    <p>
+      Add 
+      <code>gem &quot;cardigan&quot;</code>
+       to your 
+      <em>Gemfile</em>
+       and run:
+    </p>
+    <pre>
+      <code>bundle install &amp;&amp; bundle exec srb tc</code>
+    </pre>
+    <blockquote>Cozy, composable Ruby UI.</blockquote>
+  </div>
+  <div class="card-footer">
+    <button disabled>Close</button>
+  </div>
+</div>

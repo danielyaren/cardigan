@@ -1,0 +1,47 @@
+---
+source: UIComponentsTest#test_user_data_table
+expression: String
+---
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <strong>Ada Lovelace</strong>
+      </td>
+      <td>ada@example.com</td>
+      <td>
+        <span class="badge badge-blue">Admin</span>
+      </td>
+      <td>
+        <span class="badge badge-green">Active</span>
+      </td>
+      <td>
+        <a class="btn-sm" href="/users/10/edit">Edit</a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Yukihiro Matsumoto</strong>
+      </td>
+      <td>matz@example.com</td>
+      <td>
+        <span class="badge badge-neutral">Editor</span>
+      </td>
+      <td>
+        <span class="badge badge-amber">Invited</span>
+      </td>
+      <td>
+        <a class="btn-sm" href="/users/11/edit">Edit</a>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,24 @@
+---
+source: UIComponentsTest#test_form_with_validation_errors
+expression: String
+---
+<form class="post-form">
+  <div class="field field-error">
+    <label>Title</label>
+    <input type="text" name="title" value="" aria-invalid>
+    <span class="error-msg">can&#39;t be blank</span>
+  </div>
+  <div class="field">
+    <label>Category</label>
+    <select name="category">
+      <option value="ruby" selected>Ruby</option>
+      <option value="sorbet">Sorbet</option>
+    </select>
+  </div>
+  <div class="field field-error">
+    <label>Body</label>
+    <textarea name="body" rows="4">Hi</textarea>
+    <span class="error-msg">is too short (minimum 20 characters)</span>
+  </div>
+  <button class="btn-primary opacity-50" type="submit" disabled>Publishing...</button>
+</form>
