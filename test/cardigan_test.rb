@@ -179,4 +179,18 @@ class CardiganTest < Minitest::Test
     assert_equal [0, 1], keys
     assert_equal "<ul><li>a</li><li>b</li></ul>", list.to_html
   end
+
+  #: () -> void
+  def test_raw_and_text_reparenting_inside_outer_container
+    doc = head {
+      title("Demo")
+      style(raw("body { color: red; }"))
+      p(text("Hello"))
+    }
+
+    expected = "<head><title>Demo</title><style>body { color: red; }</style><p>Hello</p></head>"
+
+    assert_equal expected, doc.to_html
+    assert_equal 3, doc.children.length
+  end
 end

@@ -74,6 +74,16 @@ module Cardigan
       end
 
       #: (?Cardigan::Node?, ?key: Cardigan::Key, **Cardigan::AttrValue) ?{ () -> untyped } -> Cardigan::Element
+      def style(content = nil, key: nil, **attrs, &block)
+        tag(:style, content, key: key, **attrs, &block)
+      end
+
+      #: (?Cardigan::Node?, ?key: Cardigan::Key, **Cardigan::AttrValue) ?{ () -> untyped } -> Cardigan::Element
+      def script(content = nil, key: nil, **attrs, &block)
+        tag(:script, content, key: key, **attrs, &block)
+      end
+
+      #: (?Cardigan::Node?, ?key: Cardigan::Key, **Cardigan::AttrValue) ?{ () -> untyped } -> Cardigan::Element
       def main(content = nil, key: nil, **attrs, &block)
         tag(:main, content, key: key, **attrs, &block)
       end

@@ -160,7 +160,7 @@ module BlogSample
             meta(charset: "utf-8")
             meta(name: "viewport", content: "width=device-width, initial-scale=1")
             title("#{title} — Cardigan")
-            tag(:style, raw(STYLES))
+            style(raw(STYLES))
           }
           body {
             header(class: "site-header") {

@@ -55,11 +55,9 @@ module Cardigan
       return self if node.nil?
 
       case node
-      when Cardigan::Element
+      when Cardigan::Element, Cardigan::Text, Cardigan::Raw
         node.detach!
         node.parent = self
-        @children << node
-      when Cardigan::Text, Cardigan::Raw
         @children << node
       when String
         @children << Cardigan::Text.new(node)
