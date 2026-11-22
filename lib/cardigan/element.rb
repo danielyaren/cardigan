@@ -196,6 +196,32 @@ module Cardigan
       buf
     end
 
+    #: (?indent: Integer, ?step: Integer) -> String
+    def to_pretty_html(indent: 0, step: 2)
+      pad = " " * indent
+      open_tag = +"#{pad}<#{@tag}#{serialize_attrs}>"
+      return open_tag if VOID_ELEMENTS.include?(@tag)
+      return "#{open_tag}</#{@tag}>" if @children.empty?
+
+      has_element_child = @children.any? { |c| c.is_a?(Cardigan::Element) }
+      unless has_element_child
+        inline = @children.map(&:to_html).join
+        return "#{open_tag}#{inline}</#{@tag}>"
+      end
+
+      lines = [open_tag]
+      child_pad = " " * (indent + step)
+      @children.each do |child|
+        if child.is_a?(Cardigan::Element)
+          lines << child.to_pretty_html(indent: indent + step, step: step)
+        else
+          lines << "#{child_pad}#{child.to_html}"
+        end
+      end
+      lines << "#{pad}</#{@tag}>"
+      lines.join("\n")
+    end
+
     private
 
     #: () -> String
