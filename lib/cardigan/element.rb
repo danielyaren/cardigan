@@ -152,25 +152,25 @@ module Cardigan
 
     # --- Event Modifiers ---
 
-    #: () { (*untyped) -> void } -> self
+    #: () { (Cardigan::Event) -> void } -> self
     def on_click(&blk)
       @events["click"] = blk
       self
     end
 
-    #: () { (*untyped) -> void } -> self
+    #: () { (Cardigan::Event) -> void } -> self
     def on_input(&blk)
       @events["input"] = blk
       self
     end
 
-    #: () { (*untyped) -> void } -> self
+    #: () { (Cardigan::Event) -> void } -> self
     def on_change(&blk)
       @events["change"] = blk
       self
     end
 
-    #: () { (*untyped) -> void } -> self
+    #: () { (Cardigan::Event) -> void } -> self
     def on_submit(&blk)
       @events["submit"] = blk
       self

@@ -21,6 +21,11 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   bundle exec ruby samples/blog/build.rb
   open samples/blog/dist/index.html
   ```
+* [`samples/live/server.rb`](./samples/live/server.rb) — A live interactive islands demo (Counter + real-time User Search + live JSON patch inspector) powered by `Cardigan::Session`, `Cardigan::Diff`, and `Cardigan::ClientJS`:
+  ```sh
+  bundle exec ruby samples/live/server.rb
+  open http://127.0.0.1:4567
+  ```
 
 ## Mockups
 

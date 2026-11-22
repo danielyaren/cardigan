@@ -1,0 +1,28 @@
+---
+source: InteractiveTest#test_filter_list_input_event_and_keyed_diff
+expression: Array
+---
+[
+  {
+    "op": "set_attr",
+    "path": [
+      0
+    ],
+    "name": "value",
+    "value": "ap"
+  },
+  {
+    "op": "remove_child",
+    "path": [
+      1
+    ],
+    "index": 3
+  },
+  {
+    "op": "remove_child",
+    "path": [
+      1
+    ],
+    "index": 2
+  }
+]

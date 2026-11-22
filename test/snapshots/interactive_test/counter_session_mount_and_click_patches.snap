@@ -1,0 +1,20 @@
+---
+source: InteractiveTest#test_counter_session_mount_and_click_patches
+expression: Array
+---
+[
+  {
+    "op": "set_attr",
+    "path": [],
+    "name": "class",
+    "value": "counter counter-positive"
+  },
+  {
+    "op": "set_text",
+    "path": [
+      0,
+      0
+    ],
+    "text": "Count: 1"
+  }
+]

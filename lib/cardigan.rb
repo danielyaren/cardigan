@@ -6,6 +6,10 @@ require_relative "cardigan/render_context"
 require_relative "cardigan/element"
 require_relative "cardigan/patch"
 require_relative "cardigan/diff"
+require_relative "cardigan/state"
+require_relative "cardigan/event"
+require_relative "cardigan/session"
+require_relative "cardigan/client_js"
 require_relative "cardigan/html/dsl"
 
 module Cardigan
