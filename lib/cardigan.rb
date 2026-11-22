@@ -10,6 +10,7 @@ require_relative "cardigan/state"
 require_relative "cardigan/event"
 require_relative "cardigan/session"
 require_relative "cardigan/client_js"
+require_relative "cardigan/router"
 require_relative "cardigan/html/dsl"
 
 module Cardigan

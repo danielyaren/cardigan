@@ -1,0 +1,5 @@
+---
+source: RouterTest#test_renders_root_page_with_root_layout
+expression: String
+---
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cardigan App Router</title></head><body><header class="root-header"><nav><a href="/">Home</a><a href="/posts">Posts</a></nav></header><main class="root-main"><section class="home"><h1>Welcome to Cardigan</h1><p>Next.js-style file-based routing in pure Ruby.</p></section></main></body></html>

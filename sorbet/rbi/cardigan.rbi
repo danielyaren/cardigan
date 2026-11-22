@@ -8,4 +8,5 @@ module Cardigan
   ClassArg = T.type_alias { T.nilable(T.any(String, Symbol, Integer, Float, T::Boolean, T::Array[Cardigan::ClassItem])) }
   AttrValue = T.type_alias { Cardigan::ClassArg }
   Key = T.type_alias { T.nilable(T.any(String, Integer)) }
+  RouteModule = T.type_alias { T::Module[T.anything] }
 end

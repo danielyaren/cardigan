@@ -1,0 +1,5 @@
+---
+source: RouterTest#test_renders_dynamic_route_with_nested_layouts
+expression: String
+---
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cardigan App Router</title></head><body><header class="root-header"><nav><a href="/">Home</a><a href="/posts">Posts</a></nav></header><main class="root-main"><div class="posts-shell"><aside class="posts-sidebar"><h2>Blog</h2><a href="/posts">All Posts</a></aside><div class="posts-content"><article class="post-detail"><h1>Post #42</h1><p>Rendered dynamically for id=42.</p></article></div></div></main></body></html>
