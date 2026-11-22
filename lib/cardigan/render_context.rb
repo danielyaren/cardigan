@@ -22,11 +22,11 @@ module Cardigan
     end
 
     #: (Cardigan::Element) { () -> untyped } -> untyped
-    def self.with_parent(element)
+    def self.with_parent(element, &blk)
       s = stack
       s.push(element)
       begin
-        yield
+        blk.call
       ensure
         s.pop
       end

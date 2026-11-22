@@ -4,4 +4,5 @@ lib
 test
 --dir
 sorbet
+--parser=prism
 --enable-experimental-rbs-comments

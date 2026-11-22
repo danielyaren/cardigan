@@ -2,15 +2,15 @@
 # frozen_string_literal: true
 
 require "minitest/autorun"
+require "insta/minitest"
 require_relative "../lib/cardigan"
-require_relative "../lib/cardigan/testing/snapshots"
 require_relative "cardigan_test"
 
 class SnapshotTest < Minitest::Test
   include Cardigan::HTML::DSL
-  include Cardigan::Testing::Snapshots
   include TestUI
 
+  #: () -> void
   def test_highlighted_card
     el = Card(
       title: "Profile",
@@ -24,9 +24,10 @@ class SnapshotTest < Minitest::Test
       }
     }
 
-    assert_snapshot(el)
+    assert_snapshot(el.to_pretty_html)
   end
 
+  #: () -> void
   def test_login_form
     el = form(class: "login-form") {
       div(class: "field") {
@@ -42,6 +43,6 @@ class SnapshotTest < Minitest::Test
       button("Sign in", type: "submit").cx("btn-primary")
     }
 
-    assert_snapshot(el)
+    assert_snapshot(el.to_pretty_html)
   end
 end

@@ -107,9 +107,11 @@ module Cardigan
 
       key_str = name.to_s.tr("_", "-")
       if key_str == "class"
-        cx(value.to_s)
+        cx(value)
       elsif value == true || value == false
         @attrs[key_str] = value
+      elsif value.is_a?(Array)
+        @attrs[key_str] = value.compact.join(" ")
       else
         @attrs[key_str] = value.to_s
       end
@@ -142,15 +144,15 @@ module Cardigan
       self
     end
 
-    #: (untyped) { (self) -> void } -> self
-    def when(condition)
-      yield(self) if condition
+    #: (untyped) { (Cardigan::Element) -> void } -> self
+    def when(condition, &blk)
+      blk.call(self) if condition
       self
     end
 
-    #: (untyped) { (self) -> void } -> self
-    def unless(condition)
-      yield(self) unless condition
+    #: (untyped) { (Cardigan::Element) -> void } -> self
+    def unless(condition, &blk)
+      blk.call(self) unless condition
       self
     end
 

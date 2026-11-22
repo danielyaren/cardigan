@@ -1,3 +1,7 @@
+---
+source: SnapshotTest#test_highlighted_card
+expression: String
+---
 <div class="card card-highlighted">
   <h2 class="card-title">Profile</h2>
   <div class="card-body">

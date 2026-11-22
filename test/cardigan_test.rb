@@ -19,6 +19,7 @@ module TestUI
   end
 
   module Card
+    include Cardigan::HTML::DSL
     extend Cardigan::HTML::DSL
     extend self
 
@@ -43,6 +44,7 @@ class CardiganTest < Minitest::Test
   include Cardigan::HTML::DSL
   include TestUI
 
+  #: () -> void
   def test_card_props_and_fluent_modifiers
     el = Card(
       title: "Profile",
@@ -61,6 +63,7 @@ class CardiganTest < Minitest::Test
     assert_equal expected, el.to_html
   end
 
+  #: () -> void
   def test_element_prop_reparenting_inside_outer_container
     # `footer: button("Save")` is evaluated while `section` is the active parent;
     # reparenting must detach it from `section` so it only appears in `.card-footer`.
@@ -85,6 +88,7 @@ class CardiganTest < Minitest::Test
     assert_equal 1, tree.children.length
   end
 
+  #: () -> void
   def test_compound_card_components
     el = Card(highlighted: false) {
       Card.Header("Settings")
@@ -103,6 +107,7 @@ class CardiganTest < Minitest::Test
     assert_equal expected, el.to_html
   end
 
+  #: () -> void
   def test_escaping_and_raw_html
     el = div {
       p("<script>alert('xss')</script>")
@@ -122,6 +127,7 @@ class CardiganTest < Minitest::Test
     assert_equal expected, el.to_html
   end
 
+  #: () -> void
   def test_void_elements_boolean_attrs_data_and_aria
     el = form(class: "login") {
       input(type: "email", name: "email", required: true)
@@ -141,16 +147,19 @@ class CardiganTest < Minitest::Test
     assert_equal expected, el.to_html
   end
 
+  #: () -> void
   def test_block_string_return_and_event_registration
-    clicked = false
+    clicked = false #: bool
     btn = button { "Click me" }.on_click { clicked = true }
 
     assert_equal "<button>Click me</button>", btn.to_html
-    assert btn.events.key?("click")
-    btn.events["click"].call
+    handler = btn.events["click"]
+    assert handler
+    handler&.call
     assert clicked
   end
 
+  #: () -> void
   def test_key_preservation_for_diffing
     list = ul {
       %w[a b].each_with_index do |item, idx|
@@ -158,7 +167,8 @@ class CardiganTest < Minitest::Test
       end
     }
 
-    assert_equal [0, 1], list.children.map(&:key)
+    keys = list.children.filter_map { |c| c.key if c.is_a?(Cardigan::Element) }
+    assert_equal [0, 1], keys
     assert_equal "<ul><li>a</li><li>b</li></ul>", list.to_html
   end
 end

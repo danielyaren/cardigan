@@ -1,3 +1,7 @@
+---
+source: SnapshotTest#test_login_form
+expression: String
+---
 <form class="login-form">
   <div class="field">
     <label for="email">Email</label>
