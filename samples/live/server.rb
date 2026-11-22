@@ -66,6 +66,24 @@ module LiveSample
     end
 
     #: () -> Cardigan::Element
+    def ServerClockIsland
+      paused = use_state(false)
+      frozen_time = use_state(Time.now.strftime("%H:%M:%S"))
+      is_paused = paused.value == true
+      frozen_time.value = Time.now.strftime("%H:%M:%S") unless is_paused
+
+      div(class: "card") {
+        h2("Server Clock (SSE)")
+        p(frozen_time.value.to_s, class: "clock-time")
+        div(class: "row") {
+          button(is_paused ? "Resume" : "Pause", class: is_paused ? "" : "primary")
+            .on_click { paused.value = !is_paused }
+          span(is_paused ? "Paused" : "Live via SSE", class: "badge")
+        }
+      }.data(cardigan_stream: "")
+    end
+
+    #: () -> Cardigan::Element
     def UserSearchIsland
       query = use_state("")
       admins_only = use_state(false)
@@ -115,7 +133,7 @@ module LiveSample
       puts "Cardigan Live Demo running at http://127.0.0.1:#{@port}"
       loop do
         client = server.accept
-        handle_client(client)
+        Thread.new(client) { |conn| handle_client(conn) }
       end
     end
 
@@ -128,7 +146,8 @@ module LiveSample
 
       parts = request_line.split
       method = parts[0] || "GET"
-      path = parts[1] || "/"
+      full_path = parts[1] || "/"
+      path, query_str = full_path.split("?", 2)
 
       headers = read_headers(client)
       content_length = headers["content-length"].to_i
@@ -136,13 +155,60 @@ module LiveSample
 
       if method == "GET" && path == "/"
         write_response(client, "200 OK", "text/html; charset=utf-8", render_page)
+      elsif method == "GET" && path == "/_cardigan/stream"
+        handle_stream(client, query_str.to_s)
       elsif method == "POST" && path == "/_cardigan/event"
         write_response(client, "200 OK", "application/json", handle_event(body))
       else
         write_response(client, "404 Not Found", "text/plain", "Not Found")
       end
     ensure
-      client.close
+      client.close unless client.closed?
+    end
+
+    #: (TCPSocket, String) -> void
+    def handle_stream(client, query_str)
+      session_id = query_str.split("&").filter_map do |pair|
+        k, v = pair.split("=", 2)
+        v if k == "session_id"
+      end.first.to_s
+
+      session = @sessions[session_id]
+      unless session
+        write_response(client, "404 Not Found", "text/plain", "Unknown session")
+        return
+      end
+
+      client.write(
+        "HTTP/1.1 200 OK\r\n" \
+        "Content-Type: text/event-stream\r\n" \
+        "Cache-Control: no-cache\r\n" \
+        "Connection: keep-alive\r\n\r\n"
+      )
+      client.flush
+
+      queue = Thread::Queue.new
+      listener = session.subscribe { |patches| queue.push(patches) }
+
+      ticker = Thread.new do
+        loop do
+          sleep 1
+          session.refresh
+        end
+      end
+
+      loop do
+        patches = queue.pop
+        break unless patches.is_a?(Array)
+
+        client.write(Cardigan::SSE.format_patches(session.id, patches))
+        client.flush
+      end
+    rescue IOError, Errno::EPIPE, Errno::ECONNRESET
+      nil
+    ensure
+      ticker&.kill
+      session.unsubscribe(listener) if listener
     end
 
     #: (TCPSocket) -> Hash[String, String]
@@ -161,8 +227,10 @@ module LiveSample
     def render_page
       counter_session = Cardigan::Session.new { CounterIsland() }
       search_session = Cardigan::Session.new { UserSearchIsland() }
+      clock_session = Cardigan::Session.new { ServerClockIsland() }
       @sessions[counter_session.id] = counter_session
       @sessions[search_session.id] = search_session
+      @sessions[clock_session.id] = clock_session
 
       page = html(lang: "en") {
         head {
@@ -173,10 +241,11 @@ module LiveSample
         body {
           div(class: "container") {
             h1("Cardigan Live Islands")
-            p("Pure Ruby server-driven UI — click or type to watch real-time DOM patches.", class: "subtitle")
+            p("Pure Ruby server-driven UI — clicks via POST, live clock via SSE.", class: "subtitle")
 
             div(class: "grid") {
               raw(counter_session.mount.to_html)
+              raw(clock_session.mount.to_html)
               raw(search_session.mount.to_html)
             }
 

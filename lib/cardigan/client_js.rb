@@ -119,6 +119,29 @@ module Cardigan
             sendEvent(island, eventType, target.getAttribute(attr), target);
           });
         }
+
+        function connectStreams() {
+          const streamIslands = document.querySelectorAll("[data-cardigan-stream]");
+          for (const island of streamIslands) {
+            const sessionId = island.getAttribute("data-cardigan-island");
+            if (!sessionId) continue;
+            const url = island.getAttribute("data-cardigan-stream") || `/_cardigan/stream?session_id=${encodeURIComponent(sessionId)}`;
+            const source = new EventSource(url);
+            source.addEventListener("patches", (e) => {
+              const data = JSON.parse(e.data);
+              if (Array.isArray(data.patches)) {
+                applyPatches(island, data.patches);
+                window.dispatchEvent(new CustomEvent("cardigan:patches", { detail: data.patches }));
+              }
+            });
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", connectStreams);
+        } else {
+          connectStreams();
+        }
       })();
     JS
   end

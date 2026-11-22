@@ -48,6 +48,7 @@ module Cardigan
       @handlers = {} #: Hash[String, Proc]
       @event_seq = 0 #: Integer
       @tree = nil #: Cardigan::Element?
+      @subscribers = [] #: Array[Proc]
     end
 
     #: (untyped) -> Cardigan::State
@@ -67,6 +68,33 @@ module Cardigan
       rendered = render_tree
       @tree = rendered
       rendered
+    end
+
+    #: () { (Array[Cardigan::Patch]) -> void } -> Proc
+    def subscribe(&listener)
+      @subscribers << listener
+      listener
+    end
+
+    #: (Proc) -> void
+    def unsubscribe(listener)
+      @subscribers.delete(listener)
+    end
+
+    # Re-render the island from the server side, diff against the previous tree,
+    # and broadcast any resulting patches to subscribed SSE listeners.
+    #
+    #: () ?{ () -> void } -> Array[Cardigan::Patch]
+    def refresh(&mutate)
+      mutate&.call
+      old_tree = @tree
+      new_tree = render_tree
+      @tree = new_tree
+      return [] unless old_tree
+
+      patches = Cardigan.diff(old_tree, new_tree)
+      broadcast(patches) unless patches.empty?
+      patches
     end
 
     #: (String, Cardigan::Event) -> Array[Cardigan::Patch]
@@ -89,6 +117,11 @@ module Cardigan
     end
 
     private
+
+    #: (Array[Cardigan::Patch]) -> void
+    def broadcast(patches)
+      @subscribers.dup.each { |listener| listener.call(patches) }
+    end
 
     #: () -> Cardigan::Element
     def render_tree
