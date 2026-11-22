@@ -2,17 +2,15 @@
 
 **Cardigan** is an experimental, pure-Ruby web UI & templating framework inspired by **Next.js App Router**, **Phoenix LiveView**, and **Microsoft.UI.Reactor**—designed from day one for **Sorbet (`# typed: strict`)** using RBS inline type comments (`#:`).
 
-> *Cozy, composable Ruby UI—layered components, warm syntax, pairs nicely with Ruby & Sorbet.*
-
 ## What We're Exploring
 
 Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend JavaScript stack, Cardigan explores what happens when you combine:
 
-1. **Pure-Ruby Functional Components + Type-Safe Block Slots** — Components are plain Ruby methods (`def Card(...)`) grouped into clean barrel modules (`include UI`), with keyword arguments as props, blocks as `children`, and typed slot objects (`CardSlots`, `ModalSlots`) so sub-elements like `modal.body` are statically scoped to their parent—zero build step, zero `extend self` magic.
-2. **Element Trees + Fluent Modifiers** — Unlike string-pushing DSLs, tag helpers return first-class `Cardigan::Element` nodes. This enables SwiftUI/Reactor-style fluent modifiers (`.cx(...)`, `.when(...)`, `.on_click { ... }`), JSX-style element props (`footer: button("Save")`), and virtual DOM diffing.
-3. **Sorbet-First Static Typing (`#:`)** — No `instance_eval`, no `method_missing`, and no dynamic constant-to-method magic. Every tag, modifier, prop, and component call is statically type-checked by Sorbet using compact RBS inline comments (`#:`).
-4. **Server-First with Interactive Islands** — Pages and components render on the server by default with direct database access. Modules opt into reactivity with `include Cardigan::Interactive` (Ruby's equivalent of `"use client"`), unlocking typed `use_state` hooks and server-driven DOM patches.
-5. **Next.js-Style Conventions** — File-based routing (`app/posts/[id]/page.rb`), nested layouts (`layout.rb`), streaming `Suspense` boundaries (powered by Ruby Fibers), and Server Actions.
+1. **Pure-Ruby Functional Components + Type-Safe Block Slots**
+2. **Element Trees + Fluent Modifiers**
+3. **Sorbet-First Static Typing (`#:`)**
+4. **Server-First with Interactive Islands**
+5. **Next.js-Style Conventions**
 
 ## Samples
 
@@ -38,18 +36,6 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   bundle exec puma -p 3000
   # open http://127.0.0.1:3000
   ```
-
-## Mockups
-
-The [`mockups/`](./mockups) directory contains syntax explorations of increasing complexity to stress-test the DSL before implementation:
-
-| File | What It Explores |
-| :--- | :--- |
-| [`mockups/01_card.rb`](./mockups/01_card.rb) | Functional `Card` & `Modal` components with type-safe block slots (`CardSlots`, `ModalSlots`) and fluent modifiers |
-| [`mockups/02_post_feed.rb`](./mockups/02_post_feed.rb) | Typed lists (`Array[Post]`), `key:` for diffing, empty states, and composing smaller components (`Card`, `Badge`) |
-| [`mockups/03_searchable_users.rb`](./mockups/03_searchable_users.rb) | `Cardigan::Interactive` islands, typed `State[T]` via `use_state`, controlled inputs, and event handlers |
-| [`mockups/04_new_post_form.rb`](./mockups/04_new_post_form.rb) | Forms, validation errors, pending states, `.when(...)` conditional modifiers, and Server Actions |
-| [`mockups/05_dashboard_page.rb`](./mockups/05_dashboard_page.rb) | Sorbet generics (`DataTable[T]`), streaming `Suspense`, and a full App Router page composing server + interactive components |
 
 ## Planned Architecture
 
