@@ -4,15 +4,17 @@
 require_relative "cardigan/nodes"
 require_relative "cardigan/render_context"
 require_relative "cardigan/element"
+require_relative "cardigan/html/dsl"
 require_relative "cardigan/patch"
 require_relative "cardigan/diff"
 require_relative "cardigan/state"
 require_relative "cardigan/event"
 require_relative "cardigan/sse"
 require_relative "cardigan/session"
+require_relative "cardigan/suspense"
 require_relative "cardigan/client_js"
 require_relative "cardigan/router"
-require_relative "cardigan/html/dsl"
+require_relative "cardigan/app"
 
 module Cardigan
   #: (Cardigan::Element) -> String

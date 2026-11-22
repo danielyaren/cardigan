@@ -30,6 +30,17 @@ module Cardigan
 
       session.next_state(initial_value)
     end
+
+    # Scope `use_state` calls inside a nested component by key so reordering
+    # or filtering lists never mixes up sibling component state.
+    #
+    #: ((String | Integer)) { () -> Cardigan::Element } -> Cardigan::Element
+    def state_scope(key, &blk)
+      session = Cardigan::Interactive.current_session
+      return blk.call unless session
+
+      session.with_scope(key.to_s, &blk)
+    end
   end
 
   class Session
@@ -43,23 +54,38 @@ module Cardigan
     def initialize(id: nil, &renderer)
       @id = id || SecureRandom.hex(8) #: String
       @renderer = renderer #: Proc
-      @states = [] #: Array[Cardigan::State]
-      @cursor = 0 #: Integer
+      @state_buckets = {} #: Hash[String, Array[Cardigan::State]]
+      @cursors = {} #: Hash[String, Integer]
+      @scope_stack = [] #: Array[String]
       @handlers = {} #: Hash[String, Proc]
       @event_seq = 0 #: Integer
       @tree = nil #: Cardigan::Element?
       @subscribers = [] #: Array[Proc]
+      @buffered_patches = [] #: Array[Array[Cardigan::Patch]]
+    end
+
+    #: (String) { () -> Cardigan::Element } -> Cardigan::Element
+    def with_scope(key, &blk)
+      @scope_stack.push(key)
+      begin
+        blk.call
+      ensure
+        @scope_stack.pop
+      end
     end
 
     #: (untyped) -> Cardigan::State
     def next_state(initial_value)
-      idx = @cursor
-      @cursor += 1
-      existing = @states[idx]
+      bucket_key = current_scope_key
+      bucket = @state_buckets[bucket_key] ||= []
+      idx = @cursors[bucket_key] || 0
+      @cursors[bucket_key] = idx + 1
+
+      existing = bucket[idx]
       return existing if existing
 
       state = Cardigan::State.new(initial_value)
-      @states[idx] = state
+      bucket[idx] = state
       state
     end
 
@@ -73,6 +99,10 @@ module Cardigan
     #: () { (Array[Cardigan::Patch]) -> void } -> Proc
     def subscribe(&listener)
       @subscribers << listener
+      unless @buffered_patches.empty?
+        @buffered_patches.each { |patches| listener.call(patches) }
+        @buffered_patches.clear
+      end
       listener
     end
 
@@ -118,14 +148,24 @@ module Cardigan
 
     private
 
+    #: () -> String
+    def current_scope_key
+      @scope_stack.empty? ? "root" : @scope_stack.join("/")
+    end
+
     #: (Array[Cardigan::Patch]) -> void
     def broadcast(patches)
-      @subscribers.dup.each { |listener| listener.call(patches) }
+      if @subscribers.empty?
+        @buffered_patches << patches
+      else
+        @subscribers.dup.each { |listener| listener.call(patches) }
+      end
     end
 
     #: () -> Cardigan::Element
     def render_tree
-      @cursor = 0
+      @cursors = {}
+      @scope_stack = []
       @handlers = {}
       @event_seq = 0
 

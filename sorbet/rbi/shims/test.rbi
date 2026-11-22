@@ -6,6 +6,15 @@ module Minitest
     #: (untyped, ?String?) -> void
     def assert(test, msg = nil); end
 
+    #: (untyped, ?String?) -> void
+    def refute(test, msg = nil); end
+
+    #: (untyped, Symbol, ?String?) -> void
+    def assert_predicate(obj, op, msg = nil); end
+
+    #: (untyped, Symbol, ?String?) -> void
+    def refute_predicate(obj, op, msg = nil); end
+
     #: (untyped, untyped, ?String?) -> void
     def assert_equal(exp, act, msg = nil); end
 
