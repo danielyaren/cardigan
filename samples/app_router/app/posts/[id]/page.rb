@@ -9,9 +9,11 @@ module RouterSample
 
         #: (id: String) -> Cardigan::Element
         def Page(id:)
-          article(class: "post-detail") {
+          article(class: "post-detail card") {
+            span("/posts/[id]", class: "badge")
             h1("Post ##{id}")
-            p("Rendered dynamically for id=#{id}.")
+            p("Rendered dynamically for id=#{id} inside nested layouts.", class: "muted")
+            a("← Back to all posts", href: "/posts")
           }
         end
       end

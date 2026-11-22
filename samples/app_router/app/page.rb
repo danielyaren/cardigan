@@ -7,9 +7,11 @@ module RouterSample
 
     #: () -> Cardigan::Element
     def Page
-      section(class: "home") {
+      section(class: "home card") {
+        span("App Router", class: "badge")
         h1("Welcome to Cardigan")
-        p("Next.js-style file-based routing in pure Ruby.")
+        p("Next.js-style file-based routing and nested layouts in pure Ruby.", class: "muted")
+        a("Browse Posts →", href: "/posts").cx("btn")
       }
     end
   end
