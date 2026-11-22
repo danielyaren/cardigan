@@ -36,6 +36,13 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
   bundle exec puma -p 3000
   # open http://127.0.0.1:3000
   ```
+* [`samples/twitter/`](./samples/twitter) — **Chirp**, a Twitter clone built with **Rails 8 + ActiveRecord + SQLite3** and a Cardigan UI (`Cardigan::StyleSheet` typed CSS, file-based routes for timeline, `/explore`, `/posts/[id]` threads, `/users/[handle]` profiles, and live compose/like/reply/delete islands backed by SQLite):
+  ```sh
+  cd samples/twitter
+  bundle install
+  bundle exec puma -p 3001
+  # open http://127.0.0.1:3001
+  ```
 
 ## Testing & Tooling
 

@@ -4,3 +4,4 @@ vendor/bundle/
 *.snap.new
 .insta-pending-locations
 samples/blog/dist/
+samples/twitter/db/

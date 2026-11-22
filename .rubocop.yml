@@ -8,6 +8,7 @@ AllCops:
   SuggestExtensions: false
   Exclude:
     - "samples/rails_app/**/*"
+    - "samples/twitter/**/*"
     - "sorbet/rbi/**/*"
     - "vendor/**/*"
 
