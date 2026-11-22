@@ -101,8 +101,8 @@ module SampleUI
       input_block.call
       span(error).cx("error-msg") if error
     }
-    .cx("field")
-    .when(error) { |el| el.cx("field-error") }
+      .cx("field")
+      .when(error) { |el| el.cx("field-error") }
   end
 
   #: (title: String, current_path: String) { () -> void } -> Cardigan::Element
@@ -239,7 +239,8 @@ class UIComponentsTest < Minitest::Test
   def test_user_data_table
     users = [
       SampleUI::UserRow.new(id: 10, name: "Ada Lovelace", email: "ada@example.com", role: "Admin", active: true),
-      SampleUI::UserRow.new(id: 11, name: "Yukihiro Matsumoto", email: "matz@example.com", role: "Editor", active: false)
+      SampleUI::UserRow.new(id: 11, name: "Yukihiro Matsumoto", email: "matz@example.com", role: "Editor",
+                            active: false)
     ]
 
     assert_snapshot(UserTable(users: users).to_pretty_html)
@@ -295,8 +296,8 @@ class UIComponentsTest < Minitest::Test
         button("Close").unless(dismissible) { |btn| btn.disabled(true) }
       }
     }
-    .aria(labelledby: "install-title")
-    .data(controller: "modal")
+      .aria(labelledby: "install-title")
+      .data(controller: "modal")
 
     assert_snapshot(el.to_pretty_html)
   end

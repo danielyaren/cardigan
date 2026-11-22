@@ -11,7 +11,7 @@ module Cardigan
         el = Cardigan::Element.new(name, key: key, attrs: attrs)
 
         parent = Cardigan::RenderContext.current_parent
-        parent.append_child(el) if parent
+        parent&.append_child(el)
 
         el.append_child(content) unless content.nil?
 
@@ -29,7 +29,7 @@ module Cardigan
       def text(content)
         node = Cardigan::Text.new(content.to_s)
         parent = Cardigan::RenderContext.current_parent
-        parent.append_child(node) if parent
+        parent&.append_child(node)
         node
       end
 
@@ -37,7 +37,7 @@ module Cardigan
       def raw(html)
         node = Cardigan::Raw.new(html)
         parent = Cardigan::RenderContext.current_parent
-        parent.append_child(node) if parent
+        parent&.append_child(node)
         node
       end
 

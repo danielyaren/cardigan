@@ -35,5 +35,7 @@ The [`mockups/`](./mockups) directory contains syntax explorations of increasing
 
 ## Testing & Tooling
 
-* **Static Type Checking:** [Sorbet](https://sorbet.org) with `--enable-experimental-rbs-comments` (`bundle exec srb tc`).
-* **Snapshot Testing:** [insta-ruby](https://github.com/marcoroth/insta-ruby) paired with `Element#to_pretty_html` for reviewable HTML and diff-patch snapshots.
+* **Run all guardrails:** `bundle exec rake` (or `bundle exec rake check`) — runs RuboCop, Sorbet, and Minitest + Insta snapshots.
+* **Linter & Formatter:** [RuboCop](https://rubocop.org) (`rubocop-sorbet`, `rubocop-minitest`) — `bundle exec rake lint` / `bundle exec rake format`.
+* **Static Type Checking:** [Sorbet](https://sorbet.org) with `--parser=prism` & `--enable-experimental-rbs-comments` — `bundle exec rake typecheck`.
+* **Snapshot Testing:** [insta-ruby](https://github.com/marcoroth/insta-ruby) paired with `Element#to_pretty_html` — `bundle exec rake test` / `bundle exec insta review`.

@@ -33,8 +33,8 @@ module TestUI
       div(&children).cx("card-body") if children
       div(footer).cx("card-footer") if footer
     }
-    .cx("card")
-    .when(highlighted) { |el| el.cx("card-highlighted") }
+      .cx("card")
+      .when(highlighted) { |el| el.cx("card-highlighted") }
   end
 
   #: (?highlighted: bool, ?key: Cardigan::Key) { (TestUI::CardSlots) -> void } -> Cardigan::Element
@@ -64,7 +64,7 @@ class CardiganTest < Minitest::Test
                '<h2 class="card-title">Profile</h2>' \
                '<div class="card-body"><p>Hello, Alice</p></div>' \
                '<div class="card-footer"><button>Save</button></div>' \
-               '</div>'
+               "</div>"
 
     assert_equal expected, el.to_html
   end
@@ -82,13 +82,13 @@ class CardiganTest < Minitest::Test
       }
     }
 
-    expected = '<section>' \
+    expected = "<section>" \
                '<div class="card">' \
                '<h2 class="card-title">Nested</h2>' \
                '<div class="card-body"><p>Body</p></div>' \
                '<div class="card-footer"><button>Save</button></div>' \
-               '</div>' \
-               '</section>'
+               "</div>" \
+               "</section>"
 
     assert_equal expected, tree.to_html
     assert_equal 1, tree.children.length
@@ -106,7 +106,7 @@ class CardiganTest < Minitest::Test
                '<div class="card-header"><h2>Settings</h2></div>' \
                '<div class="card-body"><p>Manage account</p></div>' \
                '<div class="card-footer"><button>Done</button></div>' \
-               '</div>'
+               "</div>"
 
     assert_equal expected, el.to_html
   end
@@ -122,11 +122,11 @@ class CardiganTest < Minitest::Test
       raw("<span>trusted</span>")
     }
 
-    expected = '<div>' \
-               '<p>&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;</p>' \
-               '<p>Hello, <strong>Alice &amp; Bob</strong></p>' \
-               '<span>trusted</span>' \
-               '</div>'
+    expected = "<div>" \
+               "<p>&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;</p>" \
+               "<p>Hello, <strong>Alice &amp; Bob</strong></p>" \
+               "<span>trusted</span>" \
+               "</div>"
 
     assert_equal expected, el.to_html
   end
@@ -143,10 +143,11 @@ class CardiganTest < Minitest::Test
     }
 
     expected = '<form class="login">' \
-               '<input type="email" name="email" required id="user-email" data-test-id="email-input" aria-label="Email">' \
-               '<br>' \
+               '<input type="email" name="email" required id="user-email" ' \
+               'data-test-id="email-input" aria-label="Email">' \
+               "<br>" \
                '<button type="submit" disabled>Submit</button>' \
-               '</form>'
+               "</form>"
 
     assert_equal expected, el.to_html
   end
@@ -158,8 +159,10 @@ class CardiganTest < Minitest::Test
 
     assert_equal "<button>Click me</button>", btn.to_html
     handler = btn.events["click"]
+
     assert handler
     handler&.call
+
     assert clicked
   end
 
@@ -172,6 +175,7 @@ class CardiganTest < Minitest::Test
     }
 
     keys = list.children.filter_map { |c| c.key if c.is_a?(Cardigan::Element) }
+
     assert_equal [0, 1], keys
     assert_equal "<ul><li>a</li><li>b</li></ul>", list.to_html
   end

@@ -108,12 +108,8 @@ module Cardigan
       key_str = name.to_s.tr("_", "-")
       if key_str == "class"
         cx(value)
-      elsif value == true || value == false
-        @attrs[key_str] = value
-      elsif value.is_a?(Array)
-        @attrs[key_str] = value.compact.join(" ")
       else
-        @attrs[key_str] = value.to_s
+        @attrs[key_str] = normalize_attr_value(value)
       end
       self
     end
@@ -123,7 +119,7 @@ module Cardigan
       pairs.each do |k, v|
         next if v.nil?
 
-        @attrs["data-#{k.to_s.tr('_', '-')}"] = v == true || v == false ? v : v.to_s
+        @attrs["data-#{k.to_s.tr("_", "-")}"] = normalize_attr_value(v)
       end
       self
     end
@@ -133,7 +129,7 @@ module Cardigan
       pairs.each do |k, v|
         next if v.nil?
 
-        @attrs["aria-#{k.to_s.tr('_', '-')}"] = v == true || v == false ? v : v.to_s
+        @attrs["aria-#{k.to_s.tr("_", "-")}"] = normalize_attr_value(v)
       end
       self
     end
@@ -186,7 +182,7 @@ module Cardigan
 
     #: () -> String
     def to_html
-      buf = +"<#{@tag}"
+      buf = "<#{@tag}"
       buf << serialize_attrs
       buf << ">"
       return buf if VOID_ELEMENTS.include?(@tag)
@@ -201,11 +197,11 @@ module Cardigan
     #: (?indent: Integer, ?step: Integer) -> String
     def to_pretty_html(indent: 0, step: 2)
       pad = " " * indent
-      open_tag = +"#{pad}<#{@tag}#{serialize_attrs}>"
+      open_tag = "#{pad}<#{@tag}#{serialize_attrs}>"
       return open_tag if VOID_ELEMENTS.include?(@tag)
       return "#{open_tag}</#{@tag}>" if @children.empty?
 
-      has_element_child = @children.any? { |c| c.is_a?(Cardigan::Element) }
+      has_element_child = @children.any?(Cardigan::Element)
       unless has_element_child
         inline = @children.map(&:to_html).join
         return "#{open_tag}#{inline}</#{@tag}>"
@@ -214,11 +210,11 @@ module Cardigan
       lines = [open_tag]
       child_pad = " " * (indent + step)
       @children.each do |child|
-        if child.is_a?(Cardigan::Element)
-          lines << child.to_pretty_html(indent: indent + step, step: step)
-        else
-          lines << "#{child_pad}#{child.to_html}"
-        end
+        lines << if child.is_a?(Cardigan::Element)
+                   child.to_pretty_html(indent: indent + step, step: step)
+                 else
+                   "#{child_pad}#{child.to_html}"
+                 end
       end
       lines << "#{pad}</#{@tag}>"
       lines.join("\n")
@@ -226,13 +222,23 @@ module Cardigan
 
     private
 
+    #: (Cardigan::AttrValue) -> (String | bool)
+    def normalize_attr_value(value)
+      case value
+      when true, false
+        value
+      when Array
+        value.compact.join(" ")
+      else
+        value.to_s
+      end
+    end
+
     #: () -> String
     def serialize_attrs
       out = +""
 
-      unless @classes.empty?
-        out << %( class="#{CGI.escapeHTML(@classes.join(' '))}")
-      end
+      out << %( class="#{CGI.escapeHTML(@classes.join(" "))}") unless @classes.empty?
 
       @attrs.each do |k, v|
         if v == true
