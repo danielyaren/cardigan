@@ -1,0 +1,164 @@
+# typed: strict
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require_relative "../lib/cardigan"
+
+module TestUI
+  include Cardigan::HTML::DSL
+
+  #: (?title: String?, ?footer: Cardigan::Node?, ?highlighted: bool, ?key: Cardigan::Key) ?{ () -> void } -> Cardigan::Element
+  def Card(title: nil, footer: nil, highlighted: false, key: nil, &children)
+    div(key: key) {
+      h2(title).cx("card-title") if title
+      div(&children).cx("card-body") if children
+      div(footer).cx("card-footer") if footer
+    }
+    .cx("card")
+    .when(highlighted) { |el| el.cx("card-highlighted") }
+  end
+
+  module Card
+    extend Cardigan::HTML::DSL
+    extend self
+
+    #: (String) -> Cardigan::Element
+    def Header(title)
+      div(class: "card-header") { h2(title) }
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def Body(&children)
+      div(class: "card-body", &children)
+    end
+
+    #: () { () -> void } -> Cardigan::Element
+    def Footer(&children)
+      div(class: "card-footer", &children)
+    end
+  end
+end
+
+class CardiganTest < Minitest::Test
+  include Cardigan::HTML::DSL
+  include TestUI
+
+  def test_card_props_and_fluent_modifiers
+    el = Card(
+      title: "Profile",
+      highlighted: true,
+      footer: button("Save").on_click { "saved" }
+    ) {
+      p("Hello, Alice")
+    }
+
+    expected = '<div class="card card-highlighted">' \
+               '<h2 class="card-title">Profile</h2>' \
+               '<div class="card-body"><p>Hello, Alice</p></div>' \
+               '<div class="card-footer"><button>Save</button></div>' \
+               '</div>'
+
+    assert_equal expected, el.to_html
+  end
+
+  def test_element_prop_reparenting_inside_outer_container
+    # `footer: button("Save")` is evaluated while `section` is the active parent;
+    # reparenting must detach it from `section` so it only appears in `.card-footer`.
+    tree = section {
+      Card(
+        title: "Nested",
+        footer: button("Save")
+      ) {
+        p("Body")
+      }
+    }
+
+    expected = '<section>' \
+               '<div class="card">' \
+               '<h2 class="card-title">Nested</h2>' \
+               '<div class="card-body"><p>Body</p></div>' \
+               '<div class="card-footer"><button>Save</button></div>' \
+               '</div>' \
+               '</section>'
+
+    assert_equal expected, tree.to_html
+    assert_equal 1, tree.children.length
+  end
+
+  def test_compound_card_components
+    el = Card(highlighted: false) {
+      Card.Header("Settings")
+      Card.Body { p("Manage account") }
+      Card.Footer { button("Done") }
+    }
+
+    expected = '<div class="card">' \
+               '<div class="card-body">' \
+               '<div class="card-header"><h2>Settings</h2></div>' \
+               '<div class="card-body"><p>Manage account</p></div>' \
+               '<div class="card-footer"><button>Done</button></div>' \
+               '</div>' \
+               '</div>'
+
+    assert_equal expected, el.to_html
+  end
+
+  def test_escaping_and_raw_html
+    el = div {
+      p("<script>alert('xss')</script>")
+      p {
+        text "Hello, "
+        strong("Alice & Bob")
+      }
+      raw("<span>trusted</span>")
+    }
+
+    expected = '<div>' \
+               '<p>&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;</p>' \
+               '<p>Hello, <strong>Alice &amp; Bob</strong></p>' \
+               '<span>trusted</span>' \
+               '</div>'
+
+    assert_equal expected, el.to_html
+  end
+
+  def test_void_elements_boolean_attrs_data_and_aria
+    el = form(class: "login") {
+      input(type: "email", name: "email", required: true)
+        .id("user-email")
+        .data(test_id: "email-input")
+        .aria(invalid: false, label: "Email")
+      br
+      button("Submit", type: "submit").disabled(true)
+    }
+
+    expected = '<form class="login">' \
+               '<input type="email" name="email" required id="user-email" data-test-id="email-input" aria-label="Email">' \
+               '<br>' \
+               '<button type="submit" disabled>Submit</button>' \
+               '</form>'
+
+    assert_equal expected, el.to_html
+  end
+
+  def test_block_string_return_and_event_registration
+    clicked = false
+    btn = button { "Click me" }.on_click { clicked = true }
+
+    assert_equal "<button>Click me</button>", btn.to_html
+    assert btn.events.key?("click")
+    btn.events["click"].call
+    assert clicked
+  end
+
+  def test_key_preservation_for_diffing
+    list = ul {
+      %w[a b].each_with_index do |item, idx|
+        li(item, key: idx)
+      end
+    }
+
+    assert_equal [0, 1], list.children.map(&:key)
+    assert_equal "<ul><li>a</li><li>b</li></ul>", list.to_html
+  end
+end

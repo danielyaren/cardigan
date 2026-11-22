@@ -19,8 +19,8 @@ module UI
 
   # Compound subcomponents sharing the `Card` namespace (like <Card.Header> in React).
   module Card
+    extend Cardigan::HTML::DSL
     extend self
-    include Cardigan::HTML::DSL
 
     #: (String) -> Cardigan::Element
     def Header(title)

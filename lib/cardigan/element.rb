@@ -1,0 +1,222 @@
+# typed: strict
+# frozen_string_literal: true
+
+require "cgi"
+
+module Cardigan
+  class Element
+    VOID_ELEMENTS = %i[
+      area base br col embed hr img input link meta param source track wbr
+    ].freeze #: Array[Symbol]
+
+    #: Symbol
+    attr_reader :tag
+
+    #: Cardigan::Key
+    attr_reader :key
+
+    #: Hash[String, (String | bool)]
+    attr_reader :attrs
+
+    #: Array[String]
+    attr_reader :classes
+
+    #: Hash[String, Proc]
+    attr_reader :events
+
+    #: Array[(Cardigan::Element | Cardigan::Text | Cardigan::Raw)]
+    attr_reader :children
+
+    #: Cardigan::Element?
+    attr_accessor :parent
+
+    #: (Symbol, ?key: Cardigan::Key, ?class_names: Cardigan::ClassArg, ?attrs: Hash[Symbol, Cardigan::AttrValue]) -> void
+    def initialize(tag, key: nil, class_names: nil, attrs: {})
+      @tag = tag #: Symbol
+      @key = key #: Cardigan::Key
+      @attrs = {} #: Hash[String, (String | bool)]
+      @classes = [] #: Array[String]
+      @events = {} #: Hash[String, Proc]
+      @children = [] #: Array[(Cardigan::Element | Cardigan::Text | Cardigan::Raw)]
+      @parent = nil #: Cardigan::Element?
+
+      cx(class_names) unless class_names.nil?
+      attrs.each do |k, v|
+        attr(k, v)
+      end
+    end
+
+    # Adopt a child node, detaching it from any previous parent first.
+    # This allows JSX-style element props (e.g. `footer: button("Save")`)
+    # to be evaluated before the parent component runs without duplicating them.
+    #
+    #: (Cardigan::Node?) -> self
+    def append_child(node)
+      return self if node.nil?
+
+      case node
+      when Cardigan::Element
+        node.detach!
+        node.parent = self
+        @children << node
+      when Cardigan::Text, Cardigan::Raw
+        @children << node
+      when String
+        @children << Cardigan::Text.new(node)
+      when Integer, Float
+        @children << Cardigan::Text.new(node.to_s)
+      end
+
+      self
+    end
+
+    #: () -> self
+    def detach!
+      prev = @parent
+      if prev
+        prev.children.delete_if { |c| c.equal?(self) }
+        @parent = nil
+      end
+      self
+    end
+
+    # --- Fluent Modifiers ---
+
+    #: (*Cardigan::ClassArg) -> self
+    def cx(*names)
+      names.each do |item|
+        case item
+        when String
+          item.split.each { |cls| @classes << cls unless cls.empty? }
+        when Array
+          item.each { |sub| cx(sub) }
+        end
+      end
+      self
+    end
+
+    #: (String) -> self
+    def id(value)
+      @attrs["id"] = value
+      self
+    end
+
+    #: ((Symbol | String), Cardigan::AttrValue) -> self
+    def attr(name, value)
+      return self if value.nil?
+
+      key_str = name.to_s.tr("_", "-")
+      if key_str == "class"
+        cx(value.to_s)
+      elsif value == true || value == false
+        @attrs[key_str] = value
+      else
+        @attrs[key_str] = value.to_s
+      end
+      self
+    end
+
+    #: (**Cardigan::AttrValue) -> self
+    def data(**pairs)
+      pairs.each do |k, v|
+        next if v.nil?
+
+        @attrs["data-#{k.to_s.tr('_', '-')}"] = v == true || v == false ? v : v.to_s
+      end
+      self
+    end
+
+    #: (**Cardigan::AttrValue) -> self
+    def aria(**pairs)
+      pairs.each do |k, v|
+        next if v.nil?
+
+        @attrs["aria-#{k.to_s.tr('_', '-')}"] = v == true || v == false ? v : v.to_s
+      end
+      self
+    end
+
+    #: (?bool) -> self
+    def disabled(flag = true)
+      @attrs["disabled"] = flag
+      self
+    end
+
+    #: (untyped) { (self) -> void } -> self
+    def when(condition)
+      yield(self) if condition
+      self
+    end
+
+    #: (untyped) { (self) -> void } -> self
+    def unless(condition)
+      yield(self) unless condition
+      self
+    end
+
+    # --- Event Modifiers ---
+
+    #: () { (*untyped) -> void } -> self
+    def on_click(&blk)
+      @events["click"] = blk
+      self
+    end
+
+    #: () { (*untyped) -> void } -> self
+    def on_input(&blk)
+      @events["input"] = blk
+      self
+    end
+
+    #: () { (*untyped) -> void } -> self
+    def on_change(&blk)
+      @events["change"] = blk
+      self
+    end
+
+    #: () { (*untyped) -> void } -> self
+    def on_submit(&blk)
+      @events["submit"] = blk
+      self
+    end
+
+    # --- Serialization ---
+
+    #: () -> String
+    def to_html
+      buf = +"<#{@tag}"
+      buf << serialize_attrs
+      buf << ">"
+      return buf if VOID_ELEMENTS.include?(@tag)
+
+      @children.each do |child|
+        buf << child.to_html
+      end
+      buf << "</#{@tag}>"
+      buf
+    end
+
+    private
+
+    #: () -> String
+    def serialize_attrs
+      out = +""
+
+      unless @classes.empty?
+        out << %( class="#{CGI.escapeHTML(@classes.join(' '))}")
+      end
+
+      @attrs.each do |k, v|
+        if v == true
+          out << " #{k}"
+        elsif v == false
+          next
+        else
+          out << %( #{k}="#{CGI.escapeHTML(v)}")
+        end
+      end
+
+      out
+    end
+  end
+end

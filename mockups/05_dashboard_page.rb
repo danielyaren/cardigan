@@ -27,10 +27,10 @@ end
 module App
   module Dashboard
     module Page
+      extend Cardigan::HTML::DSL
+      extend PostComponents
+      extend UserWidgets
       extend self
-      include Cardigan::HTML::DSL
-      include PostComponents
-      include UserWidgets
 
       #: (user_id: Integer) -> Cardigan::Element
       def render(user_id:)

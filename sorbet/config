@@ -1,0 +1,7 @@
+--dir
+lib
+--dir
+test
+--dir
+sorbet
+--enable-experimental-rbs-comments
