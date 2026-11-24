@@ -76,6 +76,7 @@ Metrics/ClassLength:
 Metrics/ModuleLength:
   Max: 150
   Exclude:
+    - "lib/cardigan/client_js.rb"
     - "lib/cardigan/html/dsl.rb"
     - "samples/blog/ui.rb"
     - "test/**/*"

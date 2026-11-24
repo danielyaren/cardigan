@@ -169,5 +169,22 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     short_ttl_app.mount_island(id: "fresh") { div("hi") }
 
     assert_equal ["fresh"], short_ttl_app.sessions.keys
+
+    # Evicted/unknown session returns 410 Gone with expired: true
+    gone_status, _gone_headers, gone_body = short_ttl_app.call({
+                                                                 "REQUEST_METHOD" => "POST",
+                                                                 "PATH_INFO" => "/_cardigan/event",
+                                                                 "rack.input" => StringIO.new(
+                                                                   JSON.generate({
+                                                                                   session_id: "ephemeral",
+                                                                                   event_id: "root:click",
+                                                                                   type: "click"
+                                                                                 })
+                                                                 )
+                                                               })
+
+    assert_equal 410, gone_status
+    assert_equal({ "expired" => true, "patches" => [] }, JSON.parse(gone_body.first.to_s))
+    assert_includes Cardigan::ClientJS::SOURCE, "cardigan:expired"
   end
 end

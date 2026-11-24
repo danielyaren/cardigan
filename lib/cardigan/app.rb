@@ -110,19 +110,17 @@ module Cardigan
       data = raw_body.empty? ? {} : JSON.parse(raw_body)
       session = fetch_session(data["session_id"].to_s)
 
-      css = ""
-      patches = if session
-                  event = Cardigan::Event.new(
-                    type: data["type"].to_s,
-                    value: data["value"].to_s,
-                    checked: data["checked"] == true
-                  )
-                  diffed = session.dispatch(data["event_id"].to_s, event).map(&:to_h)
-                  css = session.last_new_css
-                  diffed
-                else
-                  []
-                end
+      unless session
+        return [410, { "content-type" => "application/json" }, [JSON.generate({ expired: true, patches: [] })]]
+      end
+
+      event = Cardigan::Event.new(
+        type: data["type"].to_s,
+        value: data["value"].to_s,
+        checked: data["checked"] == true
+      )
+      patches = session.dispatch(data["event_id"].to_s, event).map(&:to_h)
+      css = session.last_new_css
 
       response_body = { patches: patches } #: Hash[Symbol, untyped]
       response_body[:css] = css unless css.empty?

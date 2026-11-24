@@ -111,6 +111,14 @@ module Cardigan
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
+          if (res.status === 410) {
+            const ev = new CustomEvent("cardigan:expired", {
+              detail: { sessionId, island },
+              cancelable: true
+            });
+            if (window.dispatchEvent(ev)) window.location.reload();
+            return;
+          }
           if (!res.ok) return;
 
           const data = await res.json();
