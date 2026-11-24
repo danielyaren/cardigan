@@ -46,6 +46,40 @@ module Cardigan
         Kernel.raise Cardigan::NotFoundError, message || "Not Found"
       end
 
+      # Mounts an interactive island as a first-class Element node.
+      # Automatically registers the session with the active `Cardigan::App` when
+      # rendered inside a request.
+      #
+      #: (?id: String?) { () -> Cardigan::Element } -> Cardigan::Element
+      def island(id: nil, &renderer)
+        app = Cardigan::RenderContext.current_app
+        el = if app
+               app.mount_island(id: id, &renderer)
+             else
+               Cardigan::Session.new(id: id, &renderer).mount
+             end
+        parent = Cardigan::RenderContext.current_parent
+        parent&.append_child(el)
+        el
+      end
+
+      # Mounts a streaming Suspense boundary as a first-class Element node.
+      # Automatically registers and resolves asynchronously when rendered inside
+      # a `Cardigan::App` request.
+      #
+      #: (fallback: Cardigan::Element, ?delay: Float) { () -> Cardigan::Element } -> Cardigan::Element
+      def suspense(fallback:, delay: 0.0, &loader)
+        app = Cardigan::RenderContext.current_app
+        el = if app
+               app.mount_suspense(fallback: fallback, delay: delay, &loader)
+             else
+               Cardigan::Suspense.new(fallback: fallback, &loader).mount
+             end
+        parent = Cardigan::RenderContext.current_parent
+        parent&.append_child(el)
+        el
+      end
+
       # --- Document & Layout Tags ---
 
       #: (?Cardigan::Node?, ?key: Cardigan::Key, **Cardigan::AttrValue) ?{ () -> untyped } -> Cardigan::Element

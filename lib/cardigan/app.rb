@@ -55,7 +55,9 @@ module Cardigan
         suspense_mount = lambda do |fallback, loader|
           mount_suspense(fallback: fallback) { loader.call }
         end
-        @router.call(env, suspense_mount: suspense_mount)
+        Cardigan::RenderContext.with_app(self) do
+          @router.call(env, suspense_mount: suspense_mount)
+        end
       end
     end
 

@@ -177,7 +177,9 @@ module Cardigan
       @handlers = {}
       @event_seq = 0
 
-      root = Cardigan::Interactive.with_session(self) { @renderer.call }
+      root = Cardigan::RenderContext.with_isolated_stack do
+        Cardigan::Interactive.with_session(self) { @renderer.call }
+      end
       bind_events(root)
       root.data(cardigan_island: @id)
       root

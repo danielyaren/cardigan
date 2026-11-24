@@ -141,7 +141,9 @@ module Cardigan
       loading_mod = route.loading_module
       if loading_mod && suspense_mount
         fallback = invoke_smart(loading_mod, :loading, {})
-        suspense_mount.call(fallback, loader)
+        mounted = suspense_mount.call(fallback, loader)
+        Cardigan::RenderContext.current_parent&.append_child(mounted)
+        mounted
       else
         loader.call
       end

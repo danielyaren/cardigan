@@ -78,7 +78,7 @@ module TwitterSample
             post = TwitterSample::Post.find_by(id: id.to_i)
             not_found!("Post not found") unless post
 
-            raw(TwitterSample::CARDIGAN.mount_island { thread_island(post.id) }.to_html)
+            island { thread_island(post.id) }
           end
         end
       end

@@ -109,4 +109,40 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     assert_equal 200, ev_status
     assert_includes ev_body.first.to_s, "N=1"
   end
+
+  #: () -> void
+  def test_island_and_suspense_dsl_helpers_attach_elements_and_register_with_app
+    app = Cardigan::App.new(root: RouterTest::APP_DIR, namespace: RouterSample)
+
+    tree = Cardigan::RenderContext.with_app(app) do
+      section {
+        h1("Dashboard")
+        island(id: "dsl-counter") {
+          count = use_state(0)
+          button("Count: #{count.value}").on_click { count.update { |n| n + 1 } }
+        }
+        suspense(fallback: p("Loading widget...")) {
+          div("Widget ready")
+        }
+      }
+    end
+
+    assert_equal 3, tree.children.length
+    assert_kind_of Cardigan::Element, tree.children[1]
+    assert_kind_of Cardigan::Element, tree.children[2]
+    assert_includes tree.to_html, 'data-cardigan-island="dsl-counter"'
+    assert_includes tree.to_html, "Loading widget..."
+    assert_includes tree.to_html, "data-cardigan-stream"
+    assert app.sessions.key?("dsl-counter")
+
+    payload = JSON.generate({ session_id: "dsl-counter", event_id: "e1", type: "click" })
+    status, _headers, body = app.call({
+                                        "REQUEST_METHOD" => "POST",
+                                        "PATH_INFO" => "/_cardigan/event",
+                                        "rack.input" => StringIO.new(payload)
+                                      })
+
+    assert_equal 200, status
+    assert_includes body.first.to_s, "Count: 1"
+  end
 end

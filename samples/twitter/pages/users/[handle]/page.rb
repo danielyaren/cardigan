@@ -60,7 +60,7 @@ module TwitterSample
             user = TwitterSample::User.find_by(handle: handle)
             not_found!("User not found") unless user
 
-            raw(TwitterSample::CARDIGAN.mount_island { profile_island(user.id) }.to_html)
+            island { profile_island(user.id) }
           end
         end
       end

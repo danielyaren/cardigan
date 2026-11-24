@@ -30,24 +30,22 @@ module RailsSample
             p("Mounted in 1 line via Cardigan::App — file-based routing, nested layouts, interactive islands, and streaming Suspense.", class: "muted")
           }
 
-          raw(RailsSample::CARDIGAN.mount_island { counter_island }.to_html)
+          island { counter_island }
 
-          raw(
-            RailsSample::CARDIGAN.mount_suspense(
-              fallback: div(class: "card") {
-                span("Suspense (SSE)", class: "badge")
-                h2("Loading recent activity...")
-                p("Streaming from server in ~1s...", class: "muted")
-              },
-              delay: 1.0
-            ) {
-              div(class: "card card-active") {
-                span("Suspense Resolved via SSE", class: "badge")
-                h2("Recent Activity Loaded!")
-                p("This card streamed in asynchronously over /_cardigan/stream after SSR completed.", class: "muted")
-              }
-            }.to_html
-          )
+          suspense(
+            fallback: div(class: "card") {
+              span("Suspense (SSE)", class: "badge")
+              h2("Loading recent activity...")
+              p("Streaming from server in ~1s...", class: "muted")
+            },
+            delay: 1.0
+          ) {
+            div(class: "card card-active") {
+              span("Suspense Resolved via SSE", class: "badge")
+              h2("Recent Activity Loaded!")
+              p("This card streamed in asynchronously over /_cardigan/stream after SSR completed.", class: "muted")
+            }
+          }
         }
       end
     end

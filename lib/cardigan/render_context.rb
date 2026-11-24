@@ -5,6 +5,7 @@ module Cardigan
   module RenderContext
     STACK_KEY = :cardigan_render_stack
     STYLES_KEY = :cardigan_collected_styles
+    APP_KEY = :cardigan_current_app
 
     #: () -> Array[Cardigan::Element]
     def self.stack
@@ -30,6 +31,34 @@ module Cardigan
         blk.call
       ensure
         s.pop
+      end
+    end
+
+    #: [T] () { () -> T } -> T
+    def self.with_isolated_stack(&blk)
+      prev = Thread.current[STACK_KEY]
+      Thread.current[STACK_KEY] = [] #: Array[Cardigan::Element]
+      begin
+        blk.call
+      ensure
+        Thread.current[STACK_KEY] = prev
+      end
+    end
+
+    #: () -> Cardigan::App?
+    def self.current_app
+      app = Thread.current[APP_KEY]
+      app.is_a?(Cardigan::App) ? app : nil
+    end
+
+    #: [T] (Cardigan::App) { () -> T } -> T
+    def self.with_app(app, &blk)
+      prev = Thread.current[APP_KEY]
+      Thread.current[APP_KEY] = app
+      begin
+        blk.call
+      ensure
+        Thread.current[APP_KEY] = prev
       end
     end
 

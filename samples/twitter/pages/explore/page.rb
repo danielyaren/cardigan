@@ -49,7 +49,7 @@ module TwitterSample
         end
 
         def page
-          raw(TwitterSample::CARDIGAN.mount_island { explore_island }.to_html)
+          island { explore_island }
         end
       end
     end
