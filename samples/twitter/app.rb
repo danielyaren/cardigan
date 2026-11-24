@@ -3,7 +3,7 @@
 require "rails"
 require "action_controller/railtie"
 require "active_record/railtie"
-require_relative "../../lib/cardigan"
+require_relative "../../lib/cardigan/rails"
 require_relative "models"
 require_relative "styles"
 require_relative "ui"
@@ -12,7 +12,7 @@ module TwitterSample
   module Pages
   end
 
-  CARDIGAN = Cardigan::App.new(
+  CARDIGAN = Cardigan::Rails.app(
     root: File.expand_path("pages", __dir__),
     namespace: TwitterSample::Pages
   )

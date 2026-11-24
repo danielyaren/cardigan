@@ -6,6 +6,7 @@ module Cardigan
     STACK_KEY = :cardigan_render_stack
     STYLES_KEY = :cardigan_collected_styles
     APP_KEY = :cardigan_current_app
+    CLIENT_KEY = :cardigan_current_client
 
     #: () -> Array[Cardigan::Element]
     def self.stack
@@ -59,6 +60,23 @@ module Cardigan
         blk.call
       ensure
         Thread.current[APP_KEY] = prev
+      end
+    end
+
+    #: () -> String?
+    def self.current_client
+      client = Thread.current[CLIENT_KEY]
+      client.is_a?(String) ? client : nil
+    end
+
+    #: [T] (String?) { () -> T } -> T
+    def self.with_client(client_id, &blk)
+      prev = Thread.current[CLIENT_KEY]
+      Thread.current[CLIENT_KEY] = client_id
+      begin
+        blk.call
+      ensure
+        Thread.current[CLIENT_KEY] = prev
       end
     end
 

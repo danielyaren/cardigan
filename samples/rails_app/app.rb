@@ -2,13 +2,13 @@
 
 require "rails"
 require "action_controller/railtie"
-require_relative "../../lib/cardigan"
+require_relative "../../lib/cardigan/rails"
 
 module RailsSample
   module Pages
   end
 
-  CARDIGAN = Cardigan::App.new(
+  CARDIGAN = Cardigan::Rails.app(
     root: File.expand_path("pages", __dir__),
     namespace: RailsSample::Pages
   )

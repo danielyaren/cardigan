@@ -9,6 +9,10 @@ module Cardigan
       area base br col embed hr img input link meta param source track wbr
     ].freeze #: Array[Symbol]
 
+    URL_ATTRS = %w[href src action formaction xlink:href].freeze #: Array[String]
+    SAFE_DATA_IMAGE_RE = %r{\Adata:image/(?:png|jpeg|jpg|gif|webp);}i
+    UNSAFE_SCHEME_RE = /\A(?:javascript|vbscript|data):/i
+
     #: Symbol
     attr_reader :tag
 
@@ -127,7 +131,9 @@ module Cardigan
       if key_str == "class"
         cx(value)
       else
-        @attrs[key_str] = normalize_attr_value(value)
+        normalized = normalize_attr_value(value)
+        normalized = sanitize_url(normalized) if URL_ATTRS.include?(key_str) && normalized.is_a?(String)
+        @attrs[key_str] = normalized
       end
       self
     end
@@ -252,6 +258,15 @@ module Cardigan
     end
 
     private
+
+    #: (String) -> String
+    def sanitize_url(url)
+      cleaned = url.gsub(/[\u0000-\u001f\u007f]+/, "").lstrip
+      return url unless UNSAFE_SCHEME_RE.match?(cleaned)
+      return url if SAFE_DATA_IMAGE_RE.match?(cleaned)
+
+      "about:blank"
+    end
 
     #: (Cardigan::AttrValue) -> (String | bool)
     def normalize_attr_value(value)

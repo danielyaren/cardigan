@@ -9,17 +9,39 @@ module Cardigan
     #: Array[Cardigan::Route]
     attr_reader :routes
 
-    #: (root: String, namespace: Cardigan::RouteModule) -> void
-    def initialize(root:, namespace:)
+    #: (root: String, namespace: Cardigan::RouteModule, ?reloadable: bool) -> void
+    def initialize(root:, namespace:, reloadable: false)
       @root = File.expand_path(root) #: String
       @namespace = namespace #: Cardigan::RouteModule
+      @reloadable = reloadable #: bool
       @routes = [] #: Array[Cardigan::Route]
       @root_not_found = nil #: Cardigan::RouteModule?
+      @file_mtimes = {} #: Hash[String, Time]
+      @reload_mutex = Mutex.new #: Mutex
       load_routes!
+    end
+
+    # Reloads any modified/added route files and rebuilds the route table when
+    # `reloadable: true` (useful in development / Rails non-eager-load mode).
+    #
+    #: () -> bool
+    def reload!
+      @reload_mutex.synchronize do
+        current_files = scan_route_files
+        return false if current_files == @file_mtimes
+
+        current_files.each do |file, mtime|
+          Kernel.load(file) if @file_mtimes[file] != mtime
+        end
+        @file_mtimes = current_files
+        rebuild_route_table!
+        true
+      end
     end
 
     #: (String, ?query_string: String?) -> Cardigan::RouteMatch?
     def match(path, query_string: nil)
+      reload! if @reloadable
       clean_path, inline_query = path.split("?", 2)
       req_segments = clean_path.to_s.split("/").reject(&:empty?)
       parsed_query = parse_query(query_string || inline_query)
@@ -66,10 +88,24 @@ module Cardigan
 
     #: () -> void
     def load_routes!
-      Dir.glob(File.join(@root, "**", "*.rb")).each { |file| require file }
+      @file_mtimes = scan_route_files
+      @file_mtimes.each_key { |file| require file }
+      rebuild_route_table!
+    end
 
+    #: () -> Hash[String, Time]
+    def scan_route_files
+      mtimes = {} #: Hash[String, Time]
+      Dir.glob(File.join(@root, "**", "*.rb")).each do |file|
+        mtimes[file] = File.mtime(file)
+      end
+      mtimes
+    end
+
+    #: () -> void
+    def rebuild_route_table!
       not_found_file = File.join(@root, "not_found.rb")
-      @root_not_found = resolve_module([], "NotFound") if File.exist?(not_found_file)
+      @root_not_found = File.exist?(not_found_file) ? resolve_module([], "NotFound") : nil
 
       built = [] #: Array[Cardigan::Route]
 

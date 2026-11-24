@@ -108,7 +108,10 @@ module Cardigan
 
           const res = await fetch("/_cardigan/event", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Cardigan-Event": "1"
+            },
             body: JSON.stringify(payload)
           });
           if (res.status === 410) {

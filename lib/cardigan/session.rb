@@ -64,9 +64,13 @@ module Cardigan
     #: String
     attr_reader :last_new_css
 
-    #: (?id: String?) { () -> Cardigan::Element } -> void
-    def initialize(id: nil, &renderer)
+    #: String?
+    attr_reader :owner_id
+
+    #: (?id: String?, ?owner_id: String?) { () -> Cardigan::Element } -> void
+    def initialize(id: nil, owner_id: nil, &renderer)
       @id = id || SecureRandom.hex(8) #: String
+      @owner_id = owner_id #: String?
       @renderer = renderer #: Proc
       @state_buckets = {} #: Hash[String, Array[Cardigan::State[untyped]]]
       @cursors = {} #: Hash[String, Integer]
