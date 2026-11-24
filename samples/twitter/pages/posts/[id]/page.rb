@@ -32,22 +32,22 @@ module TwitterSample
                 show_thread_link: false,
                 on_like: lambda { |id|
                   TwitterSample::Post.find(id).toggle_like!(me)
-                  tick.value = tick.value.to_i + 1
+                  tick.update { |n| n + 1 }
                 }
               )
 
               composer(
                 user: me,
-                draft: draft.value.to_s,
+                draft: draft.value,
                 placeholder: "Post your reply",
                 button_label: "Reply",
                 on_change: ->(val) { draft.value = val },
                 on_submit: lambda {
-                  body = draft.value.to_s.strip
+                  body = draft.value.strip
                   unless body.empty?
                     TwitterSample::Post.create!(user: me, parent: post, body: body)
                     draft.value = ""
-                    tick.value = tick.value.to_i + 1
+                    tick.update { |n| n + 1 }
                   end
                 }
               )
@@ -62,11 +62,11 @@ module TwitterSample
                     show_thread_link: false,
                     on_like: lambda { |id|
                       TwitterSample::Post.find(id).toggle_like!(me)
-                      tick.value = tick.value.to_i + 1
+                      tick.update { |n| n + 1 }
                     },
                     on_delete: lambda { |id|
                       TwitterSample::Post.where(id: id, user_id: me.id).destroy_all
-                      tick.value = tick.value.to_i + 1
+                      tick.update { |n| n + 1 }
                     }
                   )
                 end

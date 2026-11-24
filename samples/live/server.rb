@@ -52,7 +52,7 @@ module LiveSample
     #: () -> Cardigan::Element
     def counter_island
       count = use_state(0)
-      n = count.value.to_i
+      n = count.value
 
       div(class: "card") {
         h2("Counter: #{n}")
@@ -67,17 +67,17 @@ module LiveSample
 
     #: () -> Cardigan::Element
     def server_clock_island
-      paused = use_state(false)
+      paused = use_bool(false)
       frozen_time = use_state(Time.now.strftime("%H:%M:%S"))
-      is_paused = paused.value == true
+      is_paused = paused.value
       frozen_time.value = Time.now.strftime("%H:%M:%S") unless is_paused
 
       div(class: "card") {
         h2("Server Clock (SSE)")
-        p(frozen_time.value.to_s, class: "clock-time")
+        p(frozen_time.value, class: "clock-time")
         div(class: "row") {
           button(is_paused ? "Resume" : "Pause", class: is_paused ? "" : "primary")
-            .on_click { paused.value = !is_paused }
+            .on_click { paused.update(&:!) }
           span(is_paused ? "Paused" : "Live via SSE", class: "badge")
         }
       }.data(cardigan_stream: "")
@@ -86,10 +86,10 @@ module LiveSample
     #: () -> Cardigan::Element
     def user_search_island
       query = use_state("")
-      admins_only = use_state(false)
+      admins_only = use_bool(false)
 
-      q = query.value.to_s
-      only_admins = admins_only.value == true
+      q = query.value
+      only_admins = admins_only.value
       visible = USERS.select do |name, is_admin|
         name.downcase.include?(q.downcase) && (!only_admins || is_admin)
       end

@@ -23,12 +23,20 @@ module Cardigan
       end
     end
 
-    #: (untyped) -> Cardigan::State
+    #: [T] (T) -> Cardigan::State[T]
     def use_state(initial_value)
       session = Cardigan::Interactive.current_session
       return Cardigan::State.new(initial_value) unless session
 
       session.next_state(initial_value)
+    end
+
+    # Typed boolean state helper (avoids Sorbet narrowing `false`/`true` literals
+    # to `FalseClass`/`TrueClass` when inferring `State[T]`).
+    #
+    #: (?bool) -> Cardigan::State[bool]
+    def use_bool(initial_value = false)
+      use_state(initial_value)
     end
 
     # Scope `use_state` calls inside a nested component by key so reordering
@@ -54,7 +62,7 @@ module Cardigan
     def initialize(id: nil, &renderer)
       @id = id || SecureRandom.hex(8) #: String
       @renderer = renderer #: Proc
-      @state_buckets = {} #: Hash[String, Array[Cardigan::State]]
+      @state_buckets = {} #: Hash[String, Array[Cardigan::State[untyped]]]
       @cursors = {} #: Hash[String, Integer]
       @scope_stack = [] #: Array[String]
       @handlers = {} #: Hash[String, Proc]
@@ -74,7 +82,7 @@ module Cardigan
       end
     end
 
-    #: (untyped) -> Cardigan::State
+    #: [T] (T) -> Cardigan::State[T]
     def next_state(initial_value)
       bucket_key = current_scope_key
       bucket = @state_buckets[bucket_key] ||= []

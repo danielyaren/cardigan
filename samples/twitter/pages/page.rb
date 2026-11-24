@@ -37,16 +37,16 @@ module TwitterSample
 
           composer(
             user: me,
-            draft: draft.value.to_s,
+            draft: draft.value,
             placeholder: "What's happening?",
             button_label: "Post",
             on_change: ->(val) { draft.value = val },
             on_submit: lambda {
-              body = draft.value.to_s.strip
+              body = draft.value.strip
               unless body.empty?
                 TwitterSample::Post.create!(user: me, body: body)
                 draft.value = ""
-                tick.value = tick.value.to_i + 1
+                tick.update { |n| n + 1 }
               end
             }
           )
@@ -60,11 +60,11 @@ module TwitterSample
                 current_user: me,
                 on_like: lambda { |post_id|
                   TwitterSample::Post.find(post_id).toggle_like!(me)
-                  tick.value = tick.value.to_i + 1
+                  tick.update { |n| n + 1 }
                 },
                 on_delete: lambda { |post_id|
                   TwitterSample::Post.where(id: post_id, user_id: me.id).destroy_all
-                  tick.value = tick.value.to_i + 1
+                  tick.update { |n| n + 1 }
                 }
               )
             end

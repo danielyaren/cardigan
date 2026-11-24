@@ -2,13 +2,19 @@
 # frozen_string_literal: true
 
 module Cardigan
+  #: [Elem]
   class State
-    #: untyped
+    #: Elem
     attr_accessor :value
 
-    #: (untyped) -> void
+    #: (Elem) -> void
     def initialize(initial_value)
-      @value = initial_value #: untyped
+      @value = initial_value #: Elem
+    end
+
+    #: () { (Elem) -> Elem } -> Elem
+    def update(&blk)
+      @value = blk.call(@value)
     end
   end
 end

@@ -12,13 +12,13 @@ module InteractiveSamples
   #: () -> Cardigan::Element
   def counter
     count = use_state(0)
-    current = count.value.to_i
+    current = count.value
 
     div(class: "counter") {
       h2("Count: #{current}")
       div(class: "actions") {
-        button("-").on_click { count.value = current - 1 }
-        button("+").on_click { count.value = current + 1 }
+        button("-").on_click { count.update { |n| n - 1 } }
+        button("+").on_click { count.update { |n| n + 1 } }
       }
     }.when(current.positive?) { |el| el.cx("counter-positive") }
   end
@@ -26,7 +26,7 @@ module InteractiveSamples
   #: (items: Array[String]) -> Cardigan::Element
   def filter_list(items:)
     query = use_state("")
-    q = query.value.to_s
+    q = query.value
     visible = items.select { |item| item.downcase.include?(q.downcase) }
 
     div(class: "filter-list") {
@@ -70,5 +70,21 @@ class InteractiveTest < Minitest::Test
 
     assert_equal 3, reset.length
     assert_equal "set_attr", reset.first&.fetch(:op)
+  end
+
+  #: () -> void
+  def test_typed_state_update_and_use_bool
+    session = Cardigan::Session.new(id: "toggle-1") {
+      open = use_bool(false)
+      button(open.value ? "Open" : "Closed").on_click { open.update(&:!) }
+    }
+    mounted = session.mount
+
+    assert_includes mounted.to_html, ">Closed</button>"
+
+    patches = session.dispatch("e1", Cardigan::Event.new(type: "click"))
+
+    assert_equal 1, patches.length
+    assert_includes session.tree&.to_html.to_s, ">Open</button>"
   end
 end

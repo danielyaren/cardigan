@@ -44,11 +44,11 @@ module TwitterSample
                     current_user: me,
                     on_like: lambda { |id|
                       TwitterSample::Post.find(id).toggle_like!(me)
-                      tick.value = tick.value.to_i + 1
+                      tick.update { |n| n + 1 }
                     },
                     on_delete: lambda { |id|
                       TwitterSample::Post.where(id: id, user_id: me.id).destroy_all
-                      tick.value = tick.value.to_i + 1
+                      tick.update { |n| n + 1 }
                     }
                   )
                 end

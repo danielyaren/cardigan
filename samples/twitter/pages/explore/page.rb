@@ -14,7 +14,7 @@ module TwitterSample
           _ = tick.value
 
           me = TwitterSample::Database.current_user
-          q = query.value.to_s.strip
+          q = query.value.strip
           posts = TwitterSample::Post.top_level.recent.includes(:user, :likes, :replies)
           posts = posts.where("LOWER(body) LIKE ?", "%#{q.downcase}%") unless q.empty?
 
@@ -27,7 +27,7 @@ module TwitterSample
               input(
                 type: "search",
                 placeholder: "Search posts in SQLite...",
-                value: query.value.to_s
+                value: query.value
               ).cx(Styles::SEARCH_INPUT).on_input { |e| query.value = e.value }
             }.style(padding: "14px 18px", border_bottom: "1px solid var(--border)")
 
@@ -40,7 +40,7 @@ module TwitterSample
                   current_user: me,
                   on_like: lambda { |post_id|
                     TwitterSample::Post.find(post_id).toggle_like!(me)
-                    tick.value = tick.value.to_i + 1
+                    tick.update { |n| n + 1 }
                   }
                 )
               end

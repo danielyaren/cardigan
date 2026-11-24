@@ -8,7 +8,7 @@ module RailsSample
 
       def counter_island
         count = use_state(0)
-        n = count.value.to_i
+        n = count.value
 
         div(class: "card") {
           span("Interactive Island", class: "badge")

@@ -15,11 +15,11 @@ module ScopedComponents
   def like_item(label:, key:)
     state_scope("like_item:#{key}") {
       likes = use_state(0)
-      count = likes.value.to_i
+      count = likes.value
 
       li(key: key) {
         span("#{label}: #{count}")
-        button("+1").on_click { likes.value = count + 1 }
+        button("+1").on_click { likes.update { |n| n + 1 } }
       }
     }
   end
@@ -96,8 +96,7 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     # Mount an island and dispatch an event through Cardigan::App
     app.mount_island(id: "app-counter") {
       count = use_state(0)
-      n = count.value.to_i
-      button("N=#{n}").on_click { count.value = n + 1 }
+      button("N=#{count.value}").on_click { count.update { |n| n + 1 } }
     }
 
     payload = JSON.generate({ session_id: "app-counter", event_id: "e1", type: "click" })
