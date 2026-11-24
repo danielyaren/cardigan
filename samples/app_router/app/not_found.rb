@@ -6,7 +6,7 @@ module RouterSample
     include Cardigan::HTML::DSL
 
     #: (path: String) -> Cardigan::Element
-    def NotFound(path:)
+    def not_found(path:)
       section(class: "not-found card") {
         span("404", class: "badge")
         h1("404 — Page Not Found")

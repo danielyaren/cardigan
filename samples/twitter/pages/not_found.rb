@@ -5,7 +5,7 @@ module TwitterSample
     module NotFound
       include Cardigan::HTML::DSL
 
-      def NotFound(path: "/")
+      def not_found(path: "/")
         html(lang: "en") {
           head {
             meta(charset: "utf-8")

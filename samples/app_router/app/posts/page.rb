@@ -7,7 +7,7 @@ module RouterSample
       include Cardigan::HTML::DSL
 
       #: () -> Cardigan::Element
-      def Page
+      def page
         section(class: "posts-index stack") {
           div(class: "card") {
             span("/posts", class: "badge")

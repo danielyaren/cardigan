@@ -8,7 +8,7 @@ module ConventionsApp
         include Cardigan::HTML::DSL
 
         #: (id: String) -> Cardigan::Element
-        def Page(id:)
+        def page(id:)
           not_found! if id == "missing"
 
           h1("Item #{id}")

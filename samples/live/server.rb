@@ -50,7 +50,7 @@ module LiveSample
     include Cardigan::Interactive
 
     #: () -> Cardigan::Element
-    def CounterIsland
+    def counter_island
       count = use_state(0)
       n = count.value.to_i
 
@@ -66,7 +66,7 @@ module LiveSample
     end
 
     #: () -> Cardigan::Element
-    def ServerClockIsland
+    def server_clock_island
       paused = use_state(false)
       frozen_time = use_state(Time.now.strftime("%H:%M:%S"))
       is_paused = paused.value == true
@@ -84,7 +84,7 @@ module LiveSample
     end
 
     #: () -> Cardigan::Element
-    def UserSearchIsland
+    def user_search_island
       query = use_state("")
       admins_only = use_state(false)
 
@@ -225,9 +225,9 @@ module LiveSample
 
     #: () -> String
     def render_page
-      counter_session = Cardigan::Session.new { CounterIsland() }
-      search_session = Cardigan::Session.new { UserSearchIsland() }
-      clock_session = Cardigan::Session.new { ServerClockIsland() }
+      counter_session = Cardigan::Session.new { counter_island }
+      search_session = Cardigan::Session.new { user_search_island }
+      clock_session = Cardigan::Session.new { server_clock_island }
       @sessions[counter_session.id] = counter_session
       @sessions[search_session.id] = search_session
       @sessions[clock_session.id] = clock_session

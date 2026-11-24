@@ -7,7 +7,7 @@ module RouterSample
       include Cardigan::HTML::DSL
 
       #: () { () -> void } -> Cardigan::Element
-      def Layout(&children)
+      def layout(&children)
         div(class: "posts-shell") {
           aside(class: "posts-sidebar") {
             h2("Posts Layout")

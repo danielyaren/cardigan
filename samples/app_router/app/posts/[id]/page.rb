@@ -8,7 +8,7 @@ module RouterSample
         include Cardigan::HTML::DSL
 
         #: (id: String) -> Cardigan::Element
-        def Page(id:)
+        def page(id:)
           article(class: "post-detail card") {
             span("/posts/[id]", class: "badge")
             h1("Post ##{id}")

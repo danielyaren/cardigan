@@ -105,7 +105,7 @@ module BlogSample
           "virtual DOM diffing."
         ],
         code_example: <<~RUBY.chomp
-          Card(highlighted: true) { |card|
+          card(highlighted: true) { |card|
             card.header("Hello, Cardigan")
             card.body { p("Pure Ruby, strictly typed.") }
           }

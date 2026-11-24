@@ -5,7 +5,7 @@ module RailsSample
     module NotFound
       include Cardigan::HTML::DSL
 
-      def NotFound(path:)
+      def not_found(path:)
         section(class: "card") {
           span("404", class: "badge")
           h1("404 — Page Not Found")

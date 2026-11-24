@@ -7,7 +7,7 @@ module RailsSample
         module Page
           include Cardigan::HTML::DSL
 
-          def Page(id:)
+          def page(id:)
             article(class: "card") {
               span("/posts/[id]", class: "badge")
               h1("Post ##{id}")

@@ -6,7 +6,7 @@ module TwitterSample
       include Cardigan::HTML::DSL
       include TwitterSample::UI
 
-      def Layout(&children)
+      def layout(&children)
         me = TwitterSample::Database.current_user
         suggested = TwitterSample::User.order(:id).limit(4)
 
@@ -29,7 +29,7 @@ module TwitterSample
                 }
                 div {
                   a(href: "/users/#{me.handle}") {
-                    Avatar(me, size: 36)
+                    avatar(me, size: 36)
                     div {
                       div(me.name).cx(Styles::POST_NAME)
                       div("@#{me.handle}").cx(Styles::MUTED)
@@ -45,7 +45,7 @@ module TwitterSample
                   h2("Who to follow").cx(Styles::SIDEBAR_HEADING)
                   suggested.each do |user|
                     a(href: "/users/#{user.handle}") {
-                      Avatar(user, size: 36)
+                      avatar(user, size: 36)
                       div {
                         div(user.name).cx(Styles::POST_NAME)
                         div("@#{user.handle}").cx(Styles::MUTED)

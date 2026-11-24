@@ -7,7 +7,7 @@ module TwitterSample
       include Cardigan::Interactive
       include TwitterSample::UI
 
-      def TimelineIsland
+      def timeline_island
         draft = use_state("")
         tab = use_state("all")
         tick = use_state(0)
@@ -35,7 +35,7 @@ module TwitterSample
               .on_click { tab.value = "mine" }
           }.cx(Styles::TABS)
 
-          Composer(
+          composer(
             user: me,
             draft: draft.value.to_s,
             placeholder: "What's happening?",
@@ -55,7 +55,7 @@ module TwitterSample
             div("No posts yet. Write the first one above!").cx(Styles::EMPTY)
           else
             posts.each do |post|
-              PostCard(
+              post_card(
                 post: post,
                 current_user: me,
                 on_like: lambda { |post_id|
@@ -72,8 +72,8 @@ module TwitterSample
         }
       end
 
-      def Page
-        raw(TwitterSample::CARDIGAN.mount_island { TimelineIsland() }.to_html)
+      def page
+        raw(TwitterSample::CARDIGAN.mount_island { timeline_island }.to_html)
       end
     end
   end

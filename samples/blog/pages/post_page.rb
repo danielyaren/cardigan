@@ -8,16 +8,16 @@ module BlogSample
       include BlogSample::UI
 
       #: (post: BlogSample::Post) -> Cardigan::Element
-      def PostPage(post:)
-        SiteLayout(title: post.title, current_page: "posts.html") {
+      def post_page(post:)
+        site_layout(title: post.title, current_page: "posts.html") {
           article {
             a("← Back to all posts", href: "posts.html")
             h1(post.title)
             p("#{post.author.name} · #{post.published_on}", class: "article-meta")
 
             div(class: "badges") {
-              Badge("Featured", tone: :accent) if post.featured
-              post.tags.each { |t| Badge(t) }
+              badge("Featured", tone: :accent) if post.featured
+              post.tags.each { |t| badge(t) }
             }
 
             post.paragraphs.each { |para| p(para) }
@@ -28,7 +28,7 @@ module BlogSample
               }
             end
 
-            Card { |card|
+            card { |card|
               card.header(post.author.name)
               card.body {
                 p(post.author.role)

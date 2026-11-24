@@ -4,7 +4,7 @@ module TwitterSample
   module UI
     include Cardigan::HTML::DSL
 
-    def Avatar(user, size: 42)
+    def avatar(user, size: 42)
       div(user.initials)
         .cx(Styles::AVATAR)
         .style(background: user.avatar_color, width: "#{size}px", height: "#{size}px")
@@ -19,12 +19,12 @@ module TwitterSample
       time.strftime("%b %-d")
     end
 
-    def PostCard(post:, current_user:, on_like:, on_delete: nil, show_thread_link: true)
+    def post_card(post:, current_user:, on_like:, on_delete: nil, show_thread_link: true)
       liked = post.liked_by?(current_user)
       reply_count = post.replies.count
 
       article(key: post.id) {
-        a(href: "/users/#{post.user.handle}") { Avatar(post.user) }
+        a(href: "/users/#{post.user.handle}") { avatar(post.user) }
         div {
           div {
             a(post.user.name, href: "/users/#{post.user.handle}").cx(Styles::POST_NAME)
@@ -59,12 +59,12 @@ module TwitterSample
       }.cx(Styles::POST)
     end
 
-    def Composer(user:, draft:, placeholder:, button_label:, on_change:, on_submit:)
+    def composer(user:, draft:, placeholder:, button_label:, on_change:, on_submit:)
       remaining = 280 - draft.length
       can_submit = !draft.strip.empty? && remaining >= 0
 
       form {
-        Avatar(user)
+        avatar(user)
         div {
           textarea(draft, value: draft, placeholder: placeholder, rows: 3)
             .cx(Styles::TEXTAREA)

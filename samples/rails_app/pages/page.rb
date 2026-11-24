@@ -6,7 +6,7 @@ module RailsSample
       include Cardigan::HTML::DSL
       include Cardigan::Interactive
 
-      def CounterIsland
+      def counter_island
         count = use_state(0)
         n = count.value.to_i
 
@@ -22,7 +22,7 @@ module RailsSample
         }.when(n.positive?) { |el| el.cx("card-active") }
       end
 
-      def Page
+      def page
         div(class: "stack") {
           section(class: "card") {
             span("Rails #{Rails.version} + Cardigan", class: "badge")
@@ -30,7 +30,7 @@ module RailsSample
             p("Mounted in 1 line via Cardigan::App — file-based routing, nested layouts, interactive islands, and streaming Suspense.", class: "muted")
           }
 
-          raw(RailsSample::CARDIGAN.mount_island { CounterIsland() }.to_html)
+          raw(RailsSample::CARDIGAN.mount_island { counter_island }.to_html)
 
           raw(
             RailsSample::CARDIGAN.mount_suspense(

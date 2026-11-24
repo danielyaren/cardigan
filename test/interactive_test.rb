@@ -10,7 +10,7 @@ module InteractiveSamples
   include Cardigan::Interactive
 
   #: () -> Cardigan::Element
-  def Counter
+  def counter
     count = use_state(0)
     current = count.value.to_i
 
@@ -24,7 +24,7 @@ module InteractiveSamples
   end
 
   #: (items: Array[String]) -> Cardigan::Element
-  def FilterList(items:)
+  def filter_list(items:)
     query = use_state("")
     q = query.value.to_s
     visible = items.select { |item| item.downcase.include?(q.downcase) }
@@ -44,7 +44,7 @@ class InteractiveTest < Minitest::Test
 
   #: () -> void
   def test_counter_session_mount_and_click_patches
-    session = Cardigan::Session.new(id: "counter-1") { Counter() }
+    session = Cardigan::Session.new(id: "counter-1") { counter }
     mounted = session.mount
 
     assert_equal "counter-1", mounted.effective_attrs["data-cardigan-island"]
@@ -58,7 +58,7 @@ class InteractiveTest < Minitest::Test
   #: () -> void
   def test_filter_list_input_event_and_keyed_diff
     session = Cardigan::Session.new(id: "filter-1") {
-      FilterList(items: %w[Apple Apricot Banana Cherry])
+      filter_list(items: %w[Apple Apricot Banana Cherry])
     }
     session.mount
 

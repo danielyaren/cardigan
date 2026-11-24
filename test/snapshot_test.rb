@@ -12,7 +12,7 @@ class SnapshotTest < Minitest::Test
 
   #: () -> void
   def test_highlighted_card
-    el = Card(
+    el = card(
       title: "Profile",
       highlighted: true,
       footer: button("Save").cx("btn-primary").on_click { "saved" }

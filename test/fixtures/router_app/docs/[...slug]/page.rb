@@ -8,7 +8,7 @@ module ConventionsApp
         include Cardigan::HTML::DSL
 
         #: (slug: Array[String]) -> Cardigan::Element
-        def Page(slug:)
+        def page(slug:)
           article { h1("Docs: #{slug.join("/")}") }
         end
       end

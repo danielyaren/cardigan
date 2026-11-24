@@ -8,7 +8,7 @@ module ConventionsApp
         include Cardigan::HTML::DSL
 
         #: (path: Array[String]) -> Cardigan::Element
-        def Page(path:)
+        def page(path:)
           section { h1("Shop: #{path.empty? ? "root" : path.join("/")}") }
         end
       end

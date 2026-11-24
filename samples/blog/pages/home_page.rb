@@ -15,17 +15,17 @@ module BlogSample
       ].freeze #: Array[[String, String]]
 
       #: (posts: Array[BlogSample::Post]) -> Cardigan::Element
-      def HomePage(posts:)
-        SiteLayout(title: "Home", current_page: "index.html") {
+      def home_page(posts:)
+        site_layout(title: "Home", current_page: "index.html") {
           section(class: "hero") {
             h1("Cozy, typed UI in pure Ruby.")
             p("Cardigan brings functional components, fluent modifiers, and Sorbet strict typing to Ruby web apps.")
-            LinkButton("Read the posts", href: "posts.html")
+            link_button("Read the posts", href: "posts.html")
           }
 
           section(class: "grid") {
             FEATURES.each do |heading, description|
-              Card { |card|
+              card { |card|
                 card.header(heading)
                 card.body { p(description) }
               }
@@ -36,13 +36,13 @@ module BlogSample
             h2("Recent Posts")
             div(class: "stack") {
               posts.each do |post|
-                Card(highlighted: post.featured, key: post.slug) { |card|
+                card(highlighted: post.featured, key: post.slug) { |card|
                   card.header(post.title, href: post.href)
                   card.body {
                     p(post.summary)
                     div(class: "badges") {
-                      Badge("Featured", tone: :accent) if post.featured
-                      post.tags.each { |t| Badge(t) }
+                      badge("Featured", tone: :accent) if post.featured
+                      post.tags.each { |t| badge(t) }
                     }
                   }
                   card.footer {

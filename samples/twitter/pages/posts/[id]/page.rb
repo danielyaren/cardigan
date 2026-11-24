@@ -9,7 +9,7 @@ module TwitterSample
           include Cardigan::Interactive
           include TwitterSample::UI
 
-          def ThreadIsland(post_id)
+          def thread_island(post_id)
             draft = use_state("")
             tick = use_state(0)
             _ = tick.value
@@ -26,7 +26,7 @@ module TwitterSample
                 }.style(display: "flex", align_items: "center", gap: "14px")
               }.cx(Styles::PAGE_HEADER)
 
-              PostCard(
+              post_card(
                 post: post,
                 current_user: me,
                 show_thread_link: false,
@@ -36,7 +36,7 @@ module TwitterSample
                 }
               )
 
-              Composer(
+              composer(
                 user: me,
                 draft: draft.value.to_s,
                 placeholder: "Post your reply",
@@ -56,7 +56,7 @@ module TwitterSample
                 div("No replies yet.").cx(Styles::EMPTY)
               else
                 replies.each do |reply|
-                  PostCard(
+                  post_card(
                     post: reply,
                     current_user: me,
                     show_thread_link: false,
@@ -74,11 +74,11 @@ module TwitterSample
             }
           end
 
-          def Page(id:)
+          def page(id:)
             post = TwitterSample::Post.find_by(id: id.to_i)
             not_found!("Post not found") unless post
 
-            raw(TwitterSample::CARDIGAN.mount_island { ThreadIsland(post.id) }.to_html)
+            raw(TwitterSample::CARDIGAN.mount_island { thread_island(post.id) }.to_html)
           end
         end
       end

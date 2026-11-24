@@ -27,7 +27,7 @@ module TestUI
   end
 
   #: (?title: String?, ?footer: Cardigan::Node?, ?highlighted: bool, ?key: Cardigan::Key) ?{ () -> void } -> Cardigan::Element
-  def Card(title: nil, footer: nil, highlighted: false, key: nil, &children)
+  def card(title: nil, footer: nil, highlighted: false, key: nil, &children)
     div(key: key) {
       h2(title).cx("card-title") if title
       div(&children).cx("card-body") if children
@@ -38,7 +38,7 @@ module TestUI
   end
 
   #: (?highlighted: bool, ?key: Cardigan::Key) { (TestUI::CardSlots) -> void } -> Cardigan::Element
-  def SlottedCard(highlighted: false, key: nil, &block)
+  def slotted_card(highlighted: false, key: nil, &block)
     slots = CardSlots.new
     div(key: key) { block.call(slots) }
       .cx("card")
@@ -52,7 +52,7 @@ class CardiganTest < Minitest::Test
 
   #: () -> void
   def test_card_props_and_fluent_modifiers
-    el = Card(
+    el = card(
       title: "Profile",
       highlighted: true,
       footer: button("Save").on_click { "saved" }
@@ -74,7 +74,7 @@ class CardiganTest < Minitest::Test
     # `footer: button("Save")` is evaluated while `section` is the active parent;
     # reparenting must detach it from `section` so it only appears in `.card-footer`.
     tree = section {
-      Card(
+      card(
         title: "Nested",
         footer: button("Save")
       ) {
@@ -96,7 +96,7 @@ class CardiganTest < Minitest::Test
 
   #: () -> void
   def test_slotted_card_components
-    el = SlottedCard(highlighted: false) { |card|
+    el = slotted_card(highlighted: false) { |card|
       card.header("Settings")
       card.body { p("Manage account") }
       card.footer { button("Done") }

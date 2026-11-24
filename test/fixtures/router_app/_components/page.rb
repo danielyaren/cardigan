@@ -6,7 +6,7 @@ module ConventionsApp
     include Cardigan::HTML::DSL
 
     #: () -> Cardigan::Element
-    def Page
+    def page
       p("Should never be routed")
     end
   end

@@ -8,7 +8,7 @@ module TwitterSample
         include Cardigan::Interactive
         include TwitterSample::UI
 
-        def ExploreIsland
+        def explore_island
           query = use_state("")
           tick = use_state(0)
           _ = tick.value
@@ -35,7 +35,7 @@ module TwitterSample
               div("No posts matching \"#{q}\".").cx(Styles::EMPTY)
             else
               posts.each do |post|
-                PostCard(
+                post_card(
                   post: post,
                   current_user: me,
                   on_like: lambda { |post_id|
@@ -48,8 +48,8 @@ module TwitterSample
           }
         end
 
-        def Page
-          raw(TwitterSample::CARDIGAN.mount_island { ExploreIsland() }.to_html)
+        def page
+          raw(TwitterSample::CARDIGAN.mount_island { explore_island }.to_html)
         end
       end
     end

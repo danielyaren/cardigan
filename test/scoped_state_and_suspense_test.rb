@@ -12,8 +12,8 @@ module ScopedComponents
   include Cardigan::Interactive
 
   #: (label: String, key: String) -> Cardigan::Element
-  def LikeItem(label:, key:)
-    state_scope("LikeItem:#{key}") {
+  def like_item(label:, key:)
+    state_scope("like_item:#{key}") {
       likes = use_state(0)
       count = likes.value.to_i
 
@@ -34,7 +34,7 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     order = %w[a b]
     session = Cardigan::Session.new(id: "scoped-1") {
       ul {
-        order.each { |k| LikeItem(label: k.upcase, key: k) }
+        order.each { |k| like_item(label: k.upcase, key: k) }
       }
     }
     session.mount

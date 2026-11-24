@@ -6,7 +6,7 @@ module RailsSample
       module Page
         include Cardigan::HTML::DSL
 
-        def Page
+        def page
           section(class: "stack") {
             div(class: "card") {
               span("/posts", class: "badge")

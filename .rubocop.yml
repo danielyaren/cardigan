@@ -27,11 +27,6 @@ Style/MultilineBlockChain:
 Naming/BlockForwarding:
   EnforcedStyle: explicit
 
-# Cardigan functional components use capitalized method names (e.g. `def Card`).
-Naming/MethodName:
-  AllowedPatterns:
-    - '\A[A-Z]'
-
 # Consistent formatting: double quotes, readable line length.
 Style/StringLiterals:
   EnforcedStyle: double_quotes

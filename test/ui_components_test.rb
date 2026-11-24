@@ -63,12 +63,12 @@ module SampleUI
   end
 
   #: (label: String, ?tone: Symbol) -> Cardigan::Element
-  def Badge(label:, tone: :neutral)
+  def badge(label:, tone: :neutral)
     span(label).cx("badge", "badge-#{tone}")
   end
 
   #: (posts: Array[SampleUI::Post]) -> Cardigan::Element
-  def PostFeed(posts:)
+  def post_feed(posts:)
     if posts.empty?
       return div(class: "empty-state") {
         p("No posts yet.")
@@ -78,13 +78,13 @@ module SampleUI
 
     section(class: "post-feed") {
       posts.each do |post|
-        Card(
+        card(
           key: post.id,
           title: post.title,
           highlighted: post.featured,
           footer: div(class: "post-meta") {
             span("By #{post.author}")
-            Badge(label: "Featured", tone: :gold) if post.featured
+            badge(label: "Featured", tone: :gold) if post.featured
           }
         ) {
           p(post.excerpt)
@@ -95,7 +95,7 @@ module SampleUI
   end
 
   #: (label: String, ?error: String?) { () -> void } -> Cardigan::Element
-  def Field(label:, error: nil, &input_block)
+  def field(label:, error: nil, &input_block)
     div {
       label(label)
       input_block.call
@@ -106,7 +106,7 @@ module SampleUI
   end
 
   #: (title: String, current_path: String) { () -> void } -> Cardigan::Element
-  def AppShell(title:, current_path:, &content)
+  def app_shell(title:, current_path:, &content)
     nav_items = [
       ["Home", "/"],
       ["Posts", "/posts"],
@@ -157,7 +157,7 @@ module SampleUI
   end
 
   #: (?open: bool, ?size: Symbol) { (SampleUI::ModalSlots) -> void } -> Cardigan::Element
-  def Modal(open: false, size: :md, &block)
+  def modal(open: false, size: :md, &block)
     slots = ModalSlots.new
     div(role: "dialog") { block.call(slots) }
       .cx("modal", "modal-#{size}")
@@ -166,7 +166,7 @@ module SampleUI
   end
 
   #: (users: Array[SampleUI::UserRow]) -> Cardigan::Element
-  def UserTable(users:)
+  def user_table(users:)
     table(class: "data-table") {
       thead {
         tr {
@@ -182,8 +182,8 @@ module SampleUI
           tr(key: user.id) {
             td { strong(user.name) }
             td(user.email)
-            td { Badge(label: user.role, tone: user.role == "Admin" ? :blue : :neutral) }
-            td { Badge(label: user.active ? "Active" : "Invited", tone: user.active ? :green : :amber) }
+            td { badge(label: user.role, tone: user.role == "Admin" ? :blue : :neutral) }
+            td { badge(label: user.active ? "Active" : "Invited", tone: user.active ? :green : :amber) }
             td {
               a("Edit", href: "/users/#{user.id}/edit").cx("btn-sm")
             }
@@ -217,17 +217,17 @@ class UIComponentsTest < Minitest::Test
       )
     ]
 
-    assert_snapshot(PostFeed(posts: posts).to_pretty_html)
+    assert_snapshot(post_feed(posts: posts).to_pretty_html)
   end
 
   #: () -> void
   def test_post_feed_empty
-    assert_snapshot(PostFeed(posts: []).to_pretty_html)
+    assert_snapshot(post_feed(posts: []).to_pretty_html)
   end
 
   #: () -> void
   def test_app_shell_full_document
-    doc = AppShell(title: "Posts — Cardigan", current_path: "/posts") {
+    doc = app_shell(title: "Posts — Cardigan", current_path: "/posts") {
       h1("Recent Posts")
       p("Welcome to the blog.")
     }
@@ -243,26 +243,26 @@ class UIComponentsTest < Minitest::Test
                             active: false)
     ]
 
-    assert_snapshot(UserTable(users: users).to_pretty_html)
+    assert_snapshot(user_table(users: users).to_pretty_html)
   end
 
   #: () -> void
   def test_form_with_validation_errors
     pending = true
     el = form(class: "post-form") {
-      Field(label: "Title", error: "can't be blank") {
+      field(label: "Title", error: "can't be blank") {
         input(type: "text", name: "title", value: "")
           .aria(invalid: true)
       }
 
-      Field(label: "Category") {
+      field(label: "Category") {
         select(name: "category") {
           option("Ruby", value: "ruby", selected: true)
           option("Sorbet", value: "sorbet")
         }
       }
 
-      Field(label: "Body", error: "is too short (minimum 20 characters)") {
+      field(label: "Body", error: "is too short (minimum 20 characters)") {
         textarea("Hi", name: "body", rows: 4)
       }
 
@@ -277,7 +277,7 @@ class UIComponentsTest < Minitest::Test
   #: () -> void
   def test_modal_and_code_snippet
     dismissible = false
-    el = Modal(open: true, size: :md) { |modal|
+    el = modal(open: true, size: :md) { |modal|
       modal.header("Install Cardigan")
       modal.body {
         p {

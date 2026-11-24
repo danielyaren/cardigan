@@ -6,7 +6,7 @@ module ConventionsApp
     include Cardigan::HTML::DSL
 
     #: () { () -> void } -> Cardigan::Element
-    def Layout(&children)
+    def layout(&children)
       html { body(&children) }
     end
   end

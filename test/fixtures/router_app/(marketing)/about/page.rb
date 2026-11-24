@@ -8,7 +8,7 @@ module ConventionsApp
         include Cardigan::HTML::DSL
 
         #: (search_params: Hash[String, String]) -> Cardigan::Element
-        def Page(search_params:)
+        def page(search_params:)
           section {
             h1("About Us")
             p("ref=#{search_params["ref"]}") if search_params["ref"]

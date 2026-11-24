@@ -101,12 +101,12 @@ module BlogSample
       include Cardigan::HTML::DSL
 
       #: (String, ?tone: Symbol) -> Cardigan::Element
-      def Badge(label, tone: :neutral)
+      def badge(label, tone: :neutral)
         span(label).cx("badge", ("badge-#{tone}" unless tone == :neutral))
       end
 
       #: (String, href: String) -> Cardigan::Element
-      def LinkButton(label, href:)
+      def link_button(label, href:)
         a(label, href: href).cx("btn")
       end
     end
@@ -136,7 +136,7 @@ module BlogSample
       end
 
       #: (?highlighted: bool, ?key: Cardigan::Key) { (CardSlots) -> void } -> Cardigan::Element
-      def Card(highlighted: false, key: nil, &block)
+      def card(highlighted: false, key: nil, &block)
         slots = CardSlots.new
         div(key: key) { block.call(slots) }
           .cx("card")
@@ -154,7 +154,7 @@ module BlogSample
       ].freeze #: Array[[String, String]]
 
       #: (title: String, current_page: String) { () -> void } -> Cardigan::Element
-      def SiteLayout(title:, current_page:, &content)
+      def site_layout(title:, current_page:, &content)
         html(lang: "en") {
           head {
             meta(charset: "utf-8")

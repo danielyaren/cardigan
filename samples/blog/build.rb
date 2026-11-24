@@ -23,13 +23,13 @@ module BlogSample
       written = [] #: Array[String]
 
       pages = {
-        "index.html" => HomePage(posts: Data::POSTS),
-        "posts.html" => PostsPage(posts: Data::POSTS),
-        "about.html" => AboutPage()
+        "index.html" => home_page(posts: Data::POSTS),
+        "posts.html" => posts_page(posts: Data::POSTS),
+        "about.html" => about_page
       } #: Hash[String, Cardigan::Element]
 
       Data::POSTS.each do |post|
-        pages[post.href] = PostPage(post: post)
+        pages[post.href] = post_page(post: post)
       end
 
       pages.each do |filename, element|

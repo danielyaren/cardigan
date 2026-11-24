@@ -8,7 +8,7 @@ module ConventionsApp
         include Cardigan::HTML::DSL
 
         #: (path: String) -> Cardigan::Element
-        def NotFound(path:)
+        def not_found(path:)
           div(class: "item-not-found") { p("Item missing at #{path}") }
         end
       end

@@ -6,7 +6,7 @@ module RouterSample
     include Cardigan::HTML::DSL
 
     #: () -> Cardigan::Element
-    def Page
+    def page
       section(class: "home card") {
         span("App Router", class: "badge")
         h1("Welcome to Cardigan")

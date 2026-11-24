@@ -14,7 +14,7 @@ Instead of separate HTML template files (ERB, Haml, Slim) or a separate frontend
 
 ## Samples
 
-* [`samples/blog/`](./samples/blog) — A complete, styled 6-page static blog website built in `# typed: strict` Cardigan (home, posts index, 3 article pages, about) using functional components, `CardSlots`, and a shared `SiteLayout`. Build and preview it:
+* [`samples/blog/`](./samples/blog) — A complete, styled 6-page static blog website built in `# typed: strict` Cardigan (home, posts index, 3 article pages, about) using functional components, `CardSlots`, and a shared `site_layout`. Build and preview it:
   ```sh
   bundle exec ruby samples/blog/build.rb
   open samples/blog/dist/index.html

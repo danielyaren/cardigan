@@ -126,7 +126,7 @@ module Cardigan
       raise unless err_mod
 
       err_el = render_with_layouts(route.layouts) do
-        invoke_smart(err_mod, :Error, { error: e })
+        invoke_smart(err_mod, :error, { error: e })
       end
       [500, "<!DOCTYPE html>#{err_el.to_html}"]
     end
@@ -135,12 +135,12 @@ module Cardigan
     def render_page_with_boundaries(route, matched, suspense_mount: nil)
       loader = lambda do
         kwargs = matched.params.merge(search_params: matched.search_params)
-        invoke_smart(route.target_module, :Page, kwargs)
+        invoke_smart(route.target_module, :page, kwargs)
       end
 
       loading_mod = route.loading_module
       if loading_mod && suspense_mount
-        fallback = invoke_smart(loading_mod, :Loading, {})
+        fallback = invoke_smart(loading_mod, :loading, {})
         suspense_mount.call(fallback, loader)
       else
         loader.call
@@ -151,7 +151,7 @@ module Cardigan
     def handle_api_route(matched, method, env)
       host = Object.new
       host.extend(matched.route.target_module)
-      verb_sym = method.to_sym
+      verb_sym = method.downcase.to_sym
 
       return [405, { "content-type" => "text/plain" }, ["Method Not Allowed"]] unless host.respond_to?(verb_sym)
 
@@ -251,7 +251,7 @@ module Cardigan
       rest = layouts[1..] || []
       return page_block.call unless current
 
-      invoke_with_block(current, :Layout) { render_with_layouts(rest, &page_block) }
+      invoke_with_block(current, :layout) { render_with_layouts(rest, &page_block) }
     end
 
     #: (Cardigan::RouteModule, Symbol) { () -> Cardigan::Element } -> Cardigan::Element
@@ -295,7 +295,7 @@ module Cardigan
 
       root_layouts = collect_layouts([])
       element = render_with_layouts(root_layouts) do
-        invoke_smart(not_found_mod, :NotFound, { path: path })
+        invoke_smart(not_found_mod, :not_found, { path: path })
       end
       "<!DOCTYPE html>#{element.to_html}"
     end

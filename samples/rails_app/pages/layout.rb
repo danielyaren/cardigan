@@ -36,7 +36,7 @@ module RailsSample
         button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
       CSS
 
-      def Layout(&children)
+      def layout(&children)
         html(lang: "en") {
           head {
             meta(charset: "utf-8")

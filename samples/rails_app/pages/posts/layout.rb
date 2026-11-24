@@ -6,7 +6,7 @@ module RailsSample
       module Layout
         include Cardigan::HTML::DSL
 
-        def Layout(&children)
+        def layout(&children)
           div(class: "posts-shell") {
             aside(class: "posts-sidebar") {
               h2("Posts Layout")

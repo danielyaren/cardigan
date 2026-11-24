@@ -7,7 +7,7 @@ module ConventionsApp
       include Cardigan::HTML::DSL
 
       #: () -> Cardigan::Element
-      def Page
+      def page
         Kernel.raise "boom"
       end
     end

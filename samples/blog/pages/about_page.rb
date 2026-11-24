@@ -8,12 +8,12 @@ module BlogSample
       include BlogSample::UI
 
       #: () -> Cardigan::Element
-      def AboutPage
-        SiteLayout(title: "About", current_page: "about.html") {
+      def about_page
+        site_layout(title: "About", current_page: "about.html") {
           h1("About Cardigan")
           p("Cardigan is an experimental pure-Ruby web UI framework built for Sorbet strict typing.")
 
-          Card { |card|
+          card { |card|
             card.header("Core Principles")
             card.body {
               ul {

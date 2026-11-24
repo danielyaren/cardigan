@@ -75,7 +75,7 @@ module RouterSample
     CSS
 
     #: () { () -> void } -> Cardigan::Element
-    def Layout(&children)
+    def layout(&children)
       html(lang: "en") {
         head {
           meta(charset: "utf-8")

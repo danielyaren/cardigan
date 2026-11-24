@@ -7,7 +7,7 @@ module ConventionsApp
       include Cardigan::HTML::DSL
 
       #: () -> Cardigan::Element
-      def Page
+      def page
         h1("Slow Page Loaded")
       end
     end
