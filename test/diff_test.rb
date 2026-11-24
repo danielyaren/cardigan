@@ -100,4 +100,56 @@ class DiffTest < Minitest::Test
 
     assert_snapshot(patches, serializer: :json)
   end
+
+  #: () -> void
+  def test_mixed_keyed_and_unkeyed_siblings_reconcile_without_rewriting_list
+    old_tree = div {
+      header { h1("Feed") }
+      p("First", key: 1)
+      p("Second", key: 2)
+      p("Third", key: 3)
+      footer("End")
+    }
+
+    # Removing key 1 should emit only a single remove_child at index 1.
+    after_remove = div {
+      header { h1("Feed") }
+      p("Second", key: 2)
+      p("Third", key: 3)
+      footer("End")
+    }
+
+    assert_equal(
+      [{ op: "remove_child", path: [], index: 1 }],
+      Cardigan.diff(old_tree, after_remove).map(&:to_h)
+    )
+
+    # Inserting key 0 before key 1 should emit only a single insert_child at index 1.
+    after_insert = div {
+      header { h1("Feed") }
+      p("Zero", key: 0)
+      p("First", key: 1)
+      p("Second", key: 2)
+      p("Third", key: 3)
+      footer("End")
+    }
+
+    assert_equal(
+      [{ op: "insert_child", path: [], index: 1, html: "<p>Zero</p>" }],
+      Cardigan.diff(old_tree, after_insert).map(&:to_h)
+    )
+  end
+
+  #: () -> void
+  def test_duplicate_sibling_keys_raise_error
+    old_tree = ul { li("A", key: 1) }
+    dup_tree = ul {
+      li("A", key: 1)
+      li("B", key: 1)
+    }
+
+    assert_raises(Cardigan::DuplicateKeyError) do
+      Cardigan.diff(old_tree, dup_tree)
+    end
+  end
 end

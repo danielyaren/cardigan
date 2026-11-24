@@ -2,6 +2,9 @@
 # frozen_string_literal: true
 
 module Cardigan
+  class DuplicateKeyError < StandardError
+  end
+
   module Diff
     #: (Cardigan::ChildNode, Cardigan::ChildNode) -> Array[Cardigan::Patch]
     def self.diff(old_node, new_node)
@@ -54,7 +57,7 @@ module Cardigan
 
     #: (Array[Cardigan::ChildNode], Array[Cardigan::ChildNode], Array[Integer], Array[Cardigan::Patch]) -> void
     def self.diff_children(old_children, new_children, path, patches)
-      if keyed_list?(old_children) && keyed_list?(new_children)
+      if keyed_children?(old_children) || keyed_children?(new_children)
         diff_keyed_children(old_children, new_children, path, patches)
       else
         diff_unkeyed_children(old_children, new_children, path, patches)
@@ -62,10 +65,23 @@ module Cardigan
     end
 
     #: (Array[Cardigan::ChildNode]) -> bool
-    def self.keyed_list?(children)
-      return false if children.empty?
+    def self.keyed_children?(children)
+      children.any? { |c| c.is_a?(Cardigan::Element) && !c.key.nil? }
+    end
 
-      children.all? { |c| c.is_a?(Cardigan::Element) && !c.key.nil? }
+    #: (Array[Cardigan::ChildNode]) -> Hash[(String | Integer), bool]
+    def self.extract_keys(children)
+      keys = {} #: Hash[(String | Integer), bool]
+      children.each do |c|
+        next unless c.is_a?(Cardigan::Element)
+
+        k = c.key
+        next if k.nil?
+        raise Cardigan::DuplicateKeyError, "Duplicate key #{k.inspect} among sibling elements" if keys.key?(k)
+
+        keys[k] = true
+      end
+      keys
     end
 
     #: (Array[Cardigan::ChildNode], Array[Cardigan::ChildNode], Array[Integer], Array[Cardigan::Patch]) -> void
@@ -96,15 +112,10 @@ module Cardigan
 
     #: (Array[Cardigan::ChildNode], Array[Cardigan::ChildNode], Array[Integer], Array[Cardigan::Patch]) -> void
     def self.diff_keyed_children(old_children, new_children, path, patches)
-      new_keys = {} #: Hash[(String | Integer), bool]
-      new_children.each do |c|
-        next unless c.is_a?(Cardigan::Element)
+      extract_keys(old_children)
+      new_keys = extract_keys(new_children)
 
-        k = c.key
-        new_keys[k] = true unless k.nil?
-      end
-
-      # 1. Remove old children whose keys are no longer present (highest index first).
+      # 1. Remove old keyed children whose keys are no longer present (highest index first).
       working = old_children.dup #: Array[Cardigan::ChildNode]
       (working.length - 1).downto(0) do |i|
         child = working[i]
@@ -117,30 +128,47 @@ module Cardigan
         working.delete_at(i)
       end
 
-      # 2. Insert new children or move existing keyed children into their target index, then diff.
+      # 2. Align each target child (keyed or unkeyed) at its target index, then diff.
       new_children.each_with_index do |new_child, target_idx|
-        next unless new_child.is_a?(Cardigan::Element)
+        target_key = new_child.is_a?(Cardigan::Element) ? new_child.key : nil
 
-        target_key = new_child.key
-        current_idx = working.index { |c| c.is_a?(Cardigan::Element) && c.key == target_key }
+        if target_key.nil?
+          existing = working[target_idx]
+          existing_is_unkeyed = !existing.nil? && !(existing.is_a?(Cardigan::Element) && !existing.key.nil?)
 
-        if current_idx.nil?
-          patches << Cardigan::Patch.new(:insert_child, path, index: target_idx, html: new_child.to_html)
-          working.insert(target_idx, new_child)
-        else
-          if current_idx != target_idx
-            patches << Cardigan::Patch.new(:move_child, path, from: current_idx, to: target_idx)
-            moved = working.delete_at(current_idx)
-            working.insert(target_idx, moved) if moved
+          if existing && existing_is_unkeyed
+            diff_node(existing, new_child, path + [target_idx], patches)
+          else
+            patches << Cardigan::Patch.new(:insert_child, path, index: target_idx, html: new_child.to_html)
+            working.insert(target_idx, new_child)
           end
+        else
+          current_idx = working.index { |c| c.is_a?(Cardigan::Element) && c.key == target_key }
 
-          old_child = working[target_idx]
-          diff_node(old_child, new_child, path + [target_idx], patches) if old_child
+          if current_idx.nil?
+            patches << Cardigan::Patch.new(:insert_child, path, index: target_idx, html: new_child.to_html)
+            working.insert(target_idx, new_child)
+          else
+            if current_idx != target_idx
+              patches << Cardigan::Patch.new(:move_child, path, from: current_idx, to: target_idx)
+              moved = working.delete_at(current_idx)
+              working.insert(target_idx, moved) if moved
+            end
+
+            old_child = working[target_idx]
+            diff_node(old_child, new_child, path + [target_idx], patches) if old_child
+          end
         end
+      end
+
+      # 3. Remove any leftover trailing unkeyed children.
+      (working.length - 1).downto(new_children.length) do |i|
+        patches << Cardigan::Patch.new(:remove_child, path, index: i)
+        working.delete_at(i)
       end
     end
 
-    private_class_method :diff_node, :diff_attrs, :diff_children, :keyed_list?,
-                         :diff_unkeyed_children, :diff_keyed_children
+    private_class_method :diff_node, :diff_attrs, :diff_children, :keyed_children?,
+                         :extract_keys, :diff_unkeyed_children, :diff_keyed_children
   end
 end
