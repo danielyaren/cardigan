@@ -61,6 +61,9 @@ module Cardigan
     #: Float
     attr_reader :last_touched
 
+    #: String
+    attr_reader :last_new_css
+
     #: (?id: String?) { () -> Cardigan::Element } -> void
     def initialize(id: nil, &renderer)
       @id = id || SecureRandom.hex(8) #: String
@@ -71,9 +74,45 @@ module Cardigan
       @handlers = {} #: Hash[String, Proc]
       @tree = nil #: Cardigan::Element?
       @subscribers = [] #: Array[Proc]
+      @close_listeners = [] #: Array[Proc]
+      @closed = false #: bool
       @buffered_patches = [] #: Array[Array[Cardigan::Patch]]
+      @sent_styles = {} #: Hash[String, bool]
+      @last_new_css = "" #: String
       @mutex = Mutex.new #: Mutex
       @last_touched = Process.clock_gettime(Process::CLOCK_MONOTONIC).to_f #: Float
+    end
+
+    #: () -> bool
+    def closed?
+      @mutex.synchronize { @closed }
+    end
+
+    #: () { () -> void } -> void
+    def on_close(&listener)
+      already_closed = @mutex.synchronize do
+        if @closed
+          true
+        else
+          @close_listeners << listener
+          false
+        end
+      end
+      listener.call if already_closed
+    end
+
+    #: () -> void
+    def close!
+      listeners = @mutex.synchronize do
+        next [] if @closed
+
+        @closed = true
+        @subscribers.clear
+        cbs = @close_listeners.dup
+        @close_listeners.clear
+        cbs
+      end
+      listeners.each(&:call)
     end
 
     #: () -> Float
@@ -202,12 +241,27 @@ module Cardigan
       @scope_stack = []
       @handlers = {}
 
-      root = Cardigan::RenderContext.with_isolated_stack do
-        Cardigan::Interactive.with_session(self) { @renderer.call }
+      root, rules = Cardigan::RenderContext.collect_style_rules do
+        Cardigan::RenderContext.with_isolated_stack do
+          Cardigan::Interactive.with_session(self) { @renderer.call }
+        end
       end
+      record_new_styles(rules)
       bind_events(root, ["root"])
       root.data(cardigan_island: @id)
       root
+    end
+
+    #: (Hash[String, Cardigan::StyleRule]) -> void
+    def record_new_styles(rules)
+      new_css_blocks = [] #: Array[String]
+      rules.each do |class_name, rule|
+        next if @sent_styles.key?(class_name)
+
+        @sent_styles[class_name] = true
+        new_css_blocks << rule.css unless rule.css.empty?
+      end
+      @last_new_css = new_css_blocks.join("\n")
     end
 
     #: (Cardigan::ChildNode, Array[String]) -> void

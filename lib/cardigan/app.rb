@@ -110,18 +110,23 @@ module Cardigan
       data = raw_body.empty? ? {} : JSON.parse(raw_body)
       session = fetch_session(data["session_id"].to_s)
 
+      css = ""
       patches = if session
                   event = Cardigan::Event.new(
                     type: data["type"].to_s,
                     value: data["value"].to_s,
                     checked: data["checked"] == true
                   )
-                  session.dispatch(data["event_id"].to_s, event).map(&:to_h)
+                  diffed = session.dispatch(data["event_id"].to_s, event).map(&:to_h)
+                  css = session.last_new_css
+                  diffed
                 else
                   []
                 end
 
-      [200, { "content-type" => "application/json" }, [JSON.generate({ patches: patches })]]
+      response_body = { patches: patches } #: Hash[Symbol, untyped]
+      response_body[:css] = css unless css.empty?
+      [200, { "content-type" => "application/json" }, [JSON.generate(response_body)]]
     end
 
     #: (Hash[String, untyped]) -> [Integer, Hash[String, String], untyped]
@@ -141,14 +146,18 @@ module Cardigan
       body = proc do |stream|
         queue = Thread::Queue.new
         listener = session.subscribe { |patches| queue.push(patches) }
+        session.on_close { queue.push(nil) }
 
         begin
           stream.write(Cardigan::SSE.heartbeat)
           loop do
             patches = queue.pop
-            break unless patches.is_a?(Array)
+            unless patches.is_a?(Array)
+              stream.write(Cardigan::SSE.done(session.id))
+              break
+            end
 
-            stream.write(Cardigan::SSE.format_patches(session.id, patches))
+            stream.write(Cardigan::SSE.format_patches(session.id, patches, css: session.last_new_css))
           end
         rescue IOError, Errno::EPIPE, Errno::ECONNRESET
           nil

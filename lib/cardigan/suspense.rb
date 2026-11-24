@@ -45,7 +45,9 @@ module Cardigan
       result = @loader.call
       @resolved_node = result
       @resolved = true
-      @session.refresh
+      patches = @session.refresh
+      @session.close!
+      patches
     end
 
     # Resolve in a background thread so SSR returns the fallback immediately.

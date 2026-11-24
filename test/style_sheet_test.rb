@@ -1,6 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
+require "json"
+require "stringio"
 require "minitest/autorun"
 require_relative "../lib/cardigan"
 
@@ -34,6 +36,7 @@ end
 
 class StyleSheetTest < Minitest::Test
   include Cardigan::HTML::DSL
+  include Cardigan::Interactive
 
   #: () -> void
   def test_named_and_unnamed_rules_compile_css_with_nesting_and_media_queries
@@ -130,5 +133,44 @@ class StyleSheetTest < Minitest::Test
     assert_equal 200, status
     assert_equal "text/css; charset=utf-8", headers["content-type"]
     assert_includes body.join, SampleCardStyles::ROOT.class_name
+  end
+
+  #: () -> void
+  def test_island_event_response_includes_newly_used_style_rules_once
+    app_root = File.expand_path("../samples/app_router/app", __dir__)
+    app = Cardigan::App.new(root: app_root, namespace: RouterSample)
+
+    app.mount_island(id: "styled-island") {
+      active = use_bool(false)
+      button(active.value ? "Active" : "Idle")
+        .cx(SampleCardStyles::ROOT)
+        .when(active.value) { |el| el.cx(SampleCardStyles::HIGHLIGHTED) }
+        .on_click { active.update(&:!) }
+    }
+
+    payload = JSON.generate({ session_id: "styled-island", event_id: "root:click", type: "click" })
+
+    # First click activates HIGHLIGHTED for the first time -> response includes its CSS.
+    status1, _h1, body1 = app.call({
+                                     "REQUEST_METHOD" => "POST",
+                                     "PATH_INFO" => "/_cardigan/event",
+                                     "rack.input" => StringIO.new(payload)
+                                   })
+    parsed1 = JSON.parse(body1.first.to_s)
+
+    assert_equal 200, status1
+    assert_includes parsed1["css"].to_s, SampleCardStyles::HIGHLIGHTED.class_name
+    refute_includes parsed1["css"].to_s, SampleCardStyles::ROOT.class_name
+
+    # Second click toggles off, third click toggles back on -> HIGHLIGHTED is already sent, no duplicate CSS.
+    app.call({ "REQUEST_METHOD" => "POST", "PATH_INFO" => "/_cardigan/event", "rack.input" => StringIO.new(payload) })
+    _s3, _h3, body3 = app.call({
+                                 "REQUEST_METHOD" => "POST",
+                                 "PATH_INFO" => "/_cardigan/event",
+                                 "rack.input" => StringIO.new(payload)
+                               })
+    parsed3 = JSON.parse(body3.first.to_s)
+
+    assert_nil parsed3["css"]
   end
 end

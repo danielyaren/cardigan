@@ -70,18 +70,25 @@ module Cardigan
       collector[rule.class_name] = rule
     end
 
-    #: [T] () { () -> T } -> [T, String]
-    def self.collect_styles(&blk)
+    #: [T] () { () -> T } -> [T, Hash[String, Cardigan::StyleRule]]
+    def self.collect_style_rules(&blk)
       prev = Thread.current[STYLES_KEY]
       collector = {} #: Hash[String, Cardigan::StyleRule]
       Thread.current[STYLES_KEY] = collector
       begin
         result = blk.call
-        css = collector.values.map(&:css).reject(&:empty?).join("\n")
-        [result, css]
+        prev.merge!(collector) if prev.is_a?(Hash)
+        [result, collector]
       ensure
         Thread.current[STYLES_KEY] = prev
       end
+    end
+
+    #: [T] () { () -> T } -> [T, String]
+    def self.collect_styles(&blk)
+      result, collector = collect_style_rules(&blk)
+      css = collector.values.map(&:css).reject(&:empty?).join("\n")
+      [result, css]
     end
   end
 end

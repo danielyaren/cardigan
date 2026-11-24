@@ -84,6 +84,18 @@ module Cardigan
           }
         }
 
+        function injectCSS(css) {
+          if (!css || !document.head) return;
+          if (document.head.querySelector('link[href="/_cardigan/styles.css"]')) return;
+          let styleEl = document.head.querySelector("style[data-cardigan-styles]");
+          if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.setAttribute("data-cardigan-styles", "");
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent = styleEl.textContent ? `${styleEl.textContent}\n${css}` : css;
+        }
+
         async function sendEvent(island, eventType, eventId, target) {
           const sessionId = island.getAttribute("data-cardigan-island");
           const payload = {
@@ -102,6 +114,7 @@ module Cardigan
           if (!res.ok) return;
 
           const data = await res.json();
+          if (data.css) injectCSS(data.css);
           if (Array.isArray(data.patches)) {
             applyPatches(island, data.patches);
             window.dispatchEvent(new CustomEvent("cardigan:patches", { detail: data.patches }));
@@ -129,11 +142,13 @@ module Cardigan
             const source = new EventSource(url);
             source.addEventListener("patches", (e) => {
               const data = JSON.parse(e.data);
+              if (data.css) injectCSS(data.css);
               if (Array.isArray(data.patches)) {
                 applyPatches(island, data.patches);
                 window.dispatchEvent(new CustomEvent("cardigan:patches", { detail: data.patches }));
               }
             });
+            source.addEventListener("done", () => source.close());
           }
         }
 
