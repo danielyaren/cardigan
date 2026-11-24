@@ -58,6 +58,9 @@ module Cardigan
     #: Cardigan::Element?
     attr_reader :tree
 
+    #: Float
+    attr_reader :last_touched
+
     #: (?id: String?) { () -> Cardigan::Element } -> void
     def initialize(id: nil, &renderer)
       @id = id || SecureRandom.hex(8) #: String
@@ -66,10 +69,16 @@ module Cardigan
       @cursors = {} #: Hash[String, Integer]
       @scope_stack = [] #: Array[String]
       @handlers = {} #: Hash[String, Proc]
-      @event_seq = 0 #: Integer
       @tree = nil #: Cardigan::Element?
       @subscribers = [] #: Array[Proc]
       @buffered_patches = [] #: Array[Array[Cardigan::Patch]]
+      @mutex = Mutex.new #: Mutex
+      @last_touched = Process.clock_gettime(Process::CLOCK_MONOTONIC).to_f #: Float
+    end
+
+    #: () -> Float
+    def touch!
+      @last_touched = Process.clock_gettime(Process::CLOCK_MONOTONIC).to_f
     end
 
     #: (String) { () -> Cardigan::Element } -> Cardigan::Element
@@ -99,24 +108,34 @@ module Cardigan
 
     #: () -> Cardigan::Element
     def mount
-      rendered = render_tree
-      @tree = rendered
-      rendered
+      @mutex.synchronize do
+        touch!
+        rendered = render_tree
+        @tree = rendered
+        rendered
+      end
     end
 
     #: () { (Array[Cardigan::Patch]) -> void } -> Proc
     def subscribe(&listener)
-      @subscribers << listener
-      unless @buffered_patches.empty?
-        @buffered_patches.each { |patches| listener.call(patches) }
-        @buffered_patches.clear
+      flushed = [] #: Array[Array[Cardigan::Patch]]
+      @mutex.synchronize do
+        touch!
+        @subscribers << listener
+        unless @buffered_patches.empty?
+          flushed = @buffered_patches.dup
+          @buffered_patches.clear
+        end
       end
+      flushed.each { |patches| listener.call(patches) }
       listener
     end
 
     #: (Proc) -> void
     def unsubscribe(listener)
-      @subscribers.delete(listener)
+      @mutex.synchronize do
+        @subscribers.delete(listener)
+      end
     end
 
     # Re-render the island from the server side, diff against the previous tree,
@@ -124,34 +143,50 @@ module Cardigan
     #
     #: () ?{ () -> void } -> Array[Cardigan::Patch]
     def refresh(&mutate)
-      mutate&.call
-      old_tree = @tree
-      new_tree = render_tree
-      @tree = new_tree
-      return [] unless old_tree
+      listeners = [] #: Array[Proc]
+      patches = @mutex.synchronize do
+        touch!
+        mutate&.call
+        old_tree = @tree
+        new_tree = render_tree
+        @tree = new_tree
+        next [] unless old_tree
 
-      patches = Cardigan.diff(old_tree, new_tree)
-      broadcast(patches) unless patches.empty?
+        diffed = Cardigan.diff(old_tree, new_tree)
+        unless diffed.empty?
+          if @subscribers.empty?
+            @buffered_patches << diffed
+          else
+            listeners = @subscribers.dup
+          end
+        end
+        diffed
+      end
+
+      listeners.each { |listener| listener.call(patches) } unless patches.empty?
       patches
     end
 
     #: (String, Cardigan::Event) -> Array[Cardigan::Patch]
     def dispatch(event_id, event)
-      handler = @handlers[event_id]
-      return [] unless handler
+      @mutex.synchronize do
+        touch!
+        handler = @handlers[event_id]
+        return [] unless handler
 
-      if handler.arity.zero?
-        handler.call
-      else
-        handler.call(event)
+        if handler.arity.zero?
+          handler.call
+        else
+          handler.call(event)
+        end
+
+        old_tree = @tree
+        new_tree = render_tree
+        @tree = new_tree
+        return [] unless old_tree
+
+        Cardigan.diff(old_tree, new_tree)
       end
-
-      old_tree = @tree
-      new_tree = render_tree
-      @tree = new_tree
-      return [] unless old_tree
-
-      Cardigan.diff(old_tree, new_tree)
     end
 
     private
@@ -161,42 +196,35 @@ module Cardigan
       @scope_stack.empty? ? "root" : @scope_stack.join("/")
     end
 
-    #: (Array[Cardigan::Patch]) -> void
-    def broadcast(patches)
-      if @subscribers.empty?
-        @buffered_patches << patches
-      else
-        @subscribers.dup.each { |listener| listener.call(patches) }
-      end
-    end
-
     #: () -> Cardigan::Element
     def render_tree
       @cursors = {}
       @scope_stack = []
       @handlers = {}
-      @event_seq = 0
 
       root = Cardigan::RenderContext.with_isolated_stack do
         Cardigan::Interactive.with_session(self) { @renderer.call }
       end
-      bind_events(root)
+      bind_events(root, ["root"])
       root.data(cardigan_island: @id)
       root
     end
 
-    #: (Cardigan::ChildNode) -> void
-    def bind_events(node)
+    #: (Cardigan::ChildNode, Array[String]) -> void
+    def bind_events(node, path_segments)
       return unless node.is_a?(Cardigan::Element)
 
+      prefix = path_segments.join("/")
       node.events.each do |event_name, handler|
-        @event_seq += 1
-        event_id = "e#{@event_seq}"
+        event_id = "#{prefix}:#{event_name}"
         @handlers[event_id] = handler
         node.attr("data-cardigan-on-#{event_name}", event_id)
       end
 
-      node.children.each { |child| bind_events(child) }
+      node.children.each_with_index do |child, idx|
+        segment = child.is_a?(Cardigan::Element) && !child.key.nil? ? "k:#{child.key}" : idx.to_s
+        bind_events(child, path_segments + [segment])
+      end
     end
   end
 end

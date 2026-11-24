@@ -39,17 +39,17 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     }
     session.mount
 
-    # Increment "a" (e1) twice
-    session.dispatch("e1", Cardigan::Event.new(type: "click"))
-    session.dispatch("e1", Cardigan::Event.new(type: "click"))
+    # Increment "a" twice using its stable key-scoped handler ID
+    session.dispatch("root/k:a/1:click", Cardigan::Event.new(type: "click"))
+    session.dispatch("root/k:a/1:click", Cardigan::Event.new(type: "click"))
 
     # Reverse list order to ["b", "a"] and refresh — "a" must keep count 2, "b" stays 0!
     order = %w[b a]
     session.refresh
 
     expected = '<ul data-cardigan-island="scoped-1">' \
-               '<li><span>B: 0</span><button data-cardigan-on-click="e1">+1</button></li>' \
-               '<li><span>A: 2</span><button data-cardigan-on-click="e2">+1</button></li>' \
+               '<li><span>B: 0</span><button data-cardigan-on-click="root/k:b/1:click">+1</button></li>' \
+               '<li><span>A: 2</span><button data-cardigan-on-click="root/k:a/1:click">+1</button></li>' \
                "</ul>"
 
     assert_equal expected, session.tree&.to_html
@@ -99,7 +99,7 @@ class ScopedStateAndSuspenseTest < Minitest::Test
       button("N=#{count.value}").on_click { count.update { |n| n + 1 } }
     }
 
-    payload = JSON.generate({ session_id: "app-counter", event_id: "e1", type: "click" })
+    payload = JSON.generate({ session_id: "app-counter", event_id: "root:click", type: "click" })
     ev_status, _ev_headers, ev_body = app.call({
                                                  "REQUEST_METHOD" => "POST",
                                                  "PATH_INFO" => "/_cardigan/event",
@@ -135,7 +135,7 @@ class ScopedStateAndSuspenseTest < Minitest::Test
     assert_includes tree.to_html, "data-cardigan-stream"
     assert app.sessions.key?("dsl-counter")
 
-    payload = JSON.generate({ session_id: "dsl-counter", event_id: "e1", type: "click" })
+    payload = JSON.generate({ session_id: "dsl-counter", event_id: "root:click", type: "click" })
     status, _headers, body = app.call({
                                         "REQUEST_METHOD" => "POST",
                                         "PATH_INFO" => "/_cardigan/event",
@@ -144,5 +144,30 @@ class ScopedStateAndSuspenseTest < Minitest::Test
 
     assert_equal 200, status
     assert_includes body.first.to_s, "Count: 1"
+  end
+
+  #: () -> void
+  def test_app_evicts_sessions_by_lru_and_ttl
+    app = Cardigan::App.new(root: RouterTest::APP_DIR, namespace: RouterSample, session_ttl: 60.0, max_sessions: 2)
+
+    app.mount_island(id: "s1") { div("1") }
+    app.mount_island(id: "s2") { div("2") }
+    # Touch s1 via an event so s2 becomes the least-recently-used session.
+    app.call({
+               "REQUEST_METHOD" => "POST",
+               "PATH_INFO" => "/_cardigan/event",
+               "rack.input" => StringIO.new(JSON.generate({ session_id: "s1", event_id: "none", type: "click" }))
+             })
+    app.mount_island(id: "s3") { div("3") }
+
+    assert_equal %w[s1 s3], app.sessions.keys
+
+    # TTL eviction
+    short_ttl_app = Cardigan::App.new(root: RouterTest::APP_DIR, namespace: RouterSample, session_ttl: 0.0)
+    short_ttl_app.mount_island(id: "ephemeral") { div("bye") }
+    sleep(0.01)
+    short_ttl_app.mount_island(id: "fresh") { div("hi") }
+
+    assert_equal ["fresh"], short_ttl_app.sessions.keys
   end
 end
